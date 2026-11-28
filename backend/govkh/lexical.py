@@ -44,7 +44,49 @@ def chunk_rows(strategy: str):
                WHERE chunking_strategy = %s AND NOT is_parent ORDER BY chunk_id""", (strategy,)).fetchall()
 
 
+class _LazyDocs:
+    """Per-document token-id lists, materialised one document at a time from a flat id array.
+
+    bm25s only needs len() and iteration over documents, so this keeps peak memory at one document
+    instead of turning the whole corpus into Python lists of ints (which does not fit in RAM at 300k chunks).
+    """
+
+    def __init__(self, flat: np.ndarray, offs: np.ndarray):
+        self.flat, self.offs = flat, offs
+
+    def __len__(self) -> int:
+        return len(self.offs) - 1
+
+    def __getitem__(self, i: int) -> list[int]:
+        if not 0 <= i < len(self):
+            raise IndexError(i)
+        return self.flat[self.offs[i]:self.offs[i + 1]].tolist()
+
+    def __iter__(self):
+        for i in range(len(self)):
+            yield self.flat[self.offs[i]:self.offs[i + 1]].tolist()
+
+
+def _tokenise_mode(texts: list[str], mode: str, strategy: str, workers: int):
+    """Tokenise every text in one mode. Returns (vocab, flat ids, lengths) for that mode only."""
+    batches = [(texts[i:i + 200], (mode,)) for i in range(0, len(texts), 200)]
+    vocab: dict[str, int] = {}
+    flat, lens = [], []
+    with ProcessPoolExecutor(workers) as pool:
+        for i, res in enumerate(pool.map(_tok_batch, batches), 1):
+            local, f, l = res[mode]
+            remap = np.asarray([vocab.setdefault(w, len(vocab)) for w in local], dtype=np.int32)
+            flat.append(remap[f] if len(f) else f)
+            lens.append(l)
+            if i % 50 == 0:
+                print(f"tokenise {strategy}/{mode} {i * 200}/{len(texts)}", flush=True)
+    return vocab, np.concatenate(flat), np.concatenate(lens)
+
+
 def build(strategies=("structure", "fixed"), workers: int = 12) -> dict:
+    """Build the indexes one tokeniser mode at a time, freeing each before the next, so peak memory is one mode."""
+    import gc
+
     import bm25s
     report = {}
     for strategy in strategies:
@@ -56,43 +98,33 @@ def build(strategies=("structure", "fixed"), workers: int = 12) -> dict:
         out_dir.mkdir(parents=True, exist_ok=True)
         ids = np.asarray([r["chunk_id"] for r in rows], dtype=np.int64)
         texts = [r["body"] for r in rows]
-        batches = [(texts[i:i + 200], modes) for i in range(0, len(texts), 200)]
-        vocab = {m: {} for m in modes}
-        flat = {m: [] for m in modes}
-        lens = {m: [] for m in modes}
-        t0 = time.time()
-        with ProcessPoolExecutor(workers) as pool:
-            for i, res in enumerate(pool.map(_tok_batch, batches), 1):
-                for m in modes:
-                    local, f, l = res[m]
-                    g = vocab[m]
-                    remap = np.asarray([g.setdefault(w, len(g)) for w in local], dtype=np.int32)
-                    flat[m].append(remap[f] if len(f) else f)
-                    lens[m].append(l)
-                if i % 50 == 0:
-                    print(f"tokenise {strategy} {i * 200}/{len(texts)}", flush=True)
-        tok_s = time.time() - t0
-        meta = {"strategy": strategy, "chunks": len(ids), "tokenise_seconds": round(tok_s, 1), "modes": {}}
+        del rows
+        meta = {"strategy": strategy, "chunks": len(ids), "tokenise_seconds": 0.0, "modes": {}}
         np.save(out_dir / "chunk_ids.npy", ids)
         for m in modes:
-            f = np.concatenate(flat[m])
-            l = np.concatenate(lens[m])
-            offs = np.concatenate([[0], np.cumsum(l)])
             t0 = time.time()
-            corpus = bm25s.tokenization.Tokenized(ids=[f[offs[i]:offs[i + 1]].tolist() for i in range(len(l))], vocab=vocab[m])
+            vocab, f, l = _tokenise_mode(texts, m, strategy, workers)
+            tok_s = time.time() - t0
+            meta["tokenise_seconds"] = round(meta["tokenise_seconds"] + tok_s, 1)
+            offs = np.concatenate([[0], np.cumsum(l, dtype=np.int64)])
+            t0 = time.time()
+            corpus = bm25s.tokenization.Tokenized(ids=_LazyDocs(f, offs), vocab=vocab)
             bm = bm25s.BM25(k1=BM25_K1, b=BM25_B, method="lucene")
             bm.index(corpus, show_progress=False)
             bm.save(out_dir / f"bm25_{m}")
+            del corpus, bm
             size = sum(p.stat().st_size for p in (out_dir / f"bm25_{m}").rglob("*") if p.is_file())
-            meta["modes"][m] = {"vocab": len(vocab[m]), "tokens": int(len(f)), "avg_len": round(float(l.mean()), 1),
-                                "index_seconds": round(time.time() - t0, 1), "index_bytes": size}
+            meta["modes"][m] = {"vocab": len(vocab), "tokens": int(len(f)), "avg_len": round(float(l.mean()), 1),
+                                "tokenise_seconds": round(tok_s, 1), "index_seconds": round(time.time() - t0, 1),
+                                "index_bytes": size}
             if m == "word":  # the TF-IDF and Boolean index share the word-segmented postings
                 rows_idx = np.repeat(np.arange(len(l), dtype=np.int32), l)
-                counts = sp.csr_matrix((np.ones(len(f), dtype=np.float32), (rows_idx, f)), shape=(len(l), len(vocab[m])))
+                counts = sp.csr_matrix((np.ones(len(f), dtype=np.float32), (rows_idx, f)), shape=(len(l), len(vocab)))
+                del rows_idx
                 counts.sum_duplicates()
                 df = np.asarray((counts > 0).sum(axis=0)).ravel()
                 idf = (np.log((1 + len(l)) / (1 + df)) + 1).astype(np.float32)
-                x = counts.copy()
+                x = counts
                 x.data = 1 + np.log(x.data)  # sublinear tf
                 x = x.multiply(idf).tocsr()
                 norms = np.sqrt(np.asarray(x.multiply(x).sum(axis=1)).ravel())
@@ -100,10 +132,16 @@ def build(strategies=("structure", "fixed"), workers: int = 12) -> dict:
                 x = sp.diags(1 / norms).dot(x).tocsc().astype(np.float32)
                 sp.save_npz(out_dir / "tfidf.npz", x)
                 np.save(out_dir / "tfidf_idf.npy", idf)
-                (out_dir / "tfidf_vocab.json").write_text(json.dumps(vocab[m], ensure_ascii=False), encoding="utf-8")
+                (out_dir / "tfidf_vocab.json").write_text(json.dumps(vocab, ensure_ascii=False), encoding="utf-8")
                 meta["tfidf_bytes"] = (out_dir / "tfidf.npz").stat().st_size
+                del counts, x
+            del vocab, f, l, offs
+            gc.collect()
+            print(f"[index] {strategy}/{m} done: {meta['modes'][m]}", flush=True)
         (out_dir / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
         report[strategy] = meta
+        del texts
+        gc.collect()
     return report
 
 
