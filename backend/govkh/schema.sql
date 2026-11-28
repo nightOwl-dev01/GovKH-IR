@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS sources (
     landing_url     text NOT NULL DEFAULT '',
     meta_source     jsonb NOT NULL DEFAULT '{}'   -- where enriched values came from
 );
+-- set by enrich.duplicates(): the same instrument hosted by two sites (e.g. GDT and the ODC archive); search hides it
+ALTER TABLE sources ADD COLUMN IF NOT EXISTS dup_of text REFERENCES sources ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS sources_institution ON sources (institution);
 CREATE INDEX IF NOT EXISTS sources_doc_type ON sources (doc_type, doc_subtype);
 CREATE INDEX IF NOT EXISTS sources_issue_date ON sources (issue_date);
