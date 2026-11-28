@@ -220,12 +220,21 @@ def label(snapshot: str = "working", limit: int | None = None, model: str = conf
 def qrels(snapshot: str = "working") -> dict:
     """One grade per pair: the lowest human grade if any human labelled it (rubric: when torn, choose lower), else the model's."""
     with db.connect() as con:
-        rows = con.execute("SELECT query_id, chunk_or_doc_id AS sid, grade, labeled_by FROM relevance_judgments").fetchall()
+        # a hidden duplicate is the same instrument as its kept copy: its judgment counts for the kept copy
+        rows = con.execute(
+            """SELECT j.query_id, coalesce(s.dup_of, j.chunk_or_doc_id) AS sid, j.grade, j.labeled_by,
+                      s.dup_of IS NOT NULL AS inherited
+               FROM relevance_judgments j JOIN sources s ON s.source_id = j.chunk_or_doc_id
+               ORDER BY inherited""").fetchall()
     human: dict = defaultdict(list)
     model: dict = {}
-    for r in rows:
+    for r in rows:  # own judgments first, so an inherited one only fills a gap
         key = (r["query_id"], r["sid"])
-        (human[key].append(r["grade"]) if r["labeled_by"] == "human" else model.__setitem__(key, r["grade"]))
+        if r["labeled_by"] == "human":
+            if not (r["inherited"] and key in human):
+                human[key].append(r["grade"])
+        elif not (r["inherited"] and key in model):
+            model[key] = r["grade"]
     final = {k: min(v) for k, v in human.items()}
     for k, g in model.items():
         final.setdefault(k, g)
