@@ -107,6 +107,7 @@ class _Meta:
     status: np.ndarray
     year: np.ndarray             # 0 when unknown
     is_press: np.ndarray
+    is_dup: np.ndarray           # a second copy of an instrument hosted elsewhere (sources.dup_of); never returned
 
 
 @lru_cache(maxsize=2)
@@ -120,7 +121,8 @@ def _meta(strategy: str) -> _Meta:
             (strategy,)).fetchall()
         srcs = con.execute(
             """SELECT source_id, institution, doc_type, doc_subtype, language, status,
-                      COALESCE(EXTRACT(YEAR FROM issue_date)::int, 0) AS year, is_press FROM sources""").fetchall()
+                      COALESCE(EXTRACT(YEAR FROM issue_date)::int, 0) AS year, is_press,
+                      dup_of IS NOT NULL AS is_dup FROM sources""").fetchall()
     pos = {r["source_id"]: i for i, r in enumerate(srcs)}
     chunk_to_src = {r["chunk_id"]: pos[r["source_id"]] for r in rows}
     # chunks deleted since the index was built map to -1 and are never returned
@@ -130,12 +132,14 @@ def _meta(strategy: str) -> _Meta:
         return np.asarray([r[name] for r in srcs], dtype=dtype)
 
     return _Meta(chunk_ids, src_of_row, [r["source_id"] for r in srcs], col("institution"), col("doc_type"),
-                 col("doc_subtype"), col("language"), col("status"), col("year", np.int32), col("is_press", bool))
+                 col("doc_subtype"), col("language"), col("status"), col("year", np.int32), col("is_press", bool),
+                 col("is_dup", bool))
 
 
 def _mask(meta: _Meta, f: Filters | None) -> np.ndarray | None:
     """A 0/1 float mask over index rows, or None when nothing is filtered (rows of deleted chunks are always 0)."""
     valid = meta.src_of_row >= 0
+    valid[valid] = ~meta.is_dup[meta.src_of_row[valid]]
     if f is None or f == Filters():
         return None if valid.all() else valid.astype(np.float32)
     keep = np.ones(len(meta.source_ids), dtype=bool)
@@ -228,12 +232,12 @@ def _exact_sources(refs: list[_Ref], f: Filters | None) -> list[str]:
         for ref in refs:
             if "/" in ref.number:  # stored as the slashed number, possibly followed by an issuer code
                 rows = con.execute(
-                    """SELECT source_id FROM sources WHERE doc_number = %s OR doc_number LIKE %s || ' %%'
+                    """SELECT source_id FROM sources WHERE (doc_number = %s OR doc_number LIKE %s || ' %%') AND dup_of IS NULL
                        ORDER BY (doc_number = %s) DESC, issue_date DESC NULLS LAST LIMIT 5""",
                     (ref.number, ref.number, ref.number)).fetchall()
             else:
                 rows = con.execute(
-                    """SELECT source_id FROM sources WHERE split_part(doc_number, ' ', 1) = %s
+                    """SELECT source_id FROM sources WHERE dup_of IS NULL AND split_part(doc_number, ' ', 1) = %s
                        AND (%s = '' OR replace(doc_number, '.', '') LIKE '%%' || %s || '%%')
                        AND (%s = '' OR doc_subtype = %s)
                        ORDER BY (replace(doc_number, '.', '') = %s) DESC, issue_date DESC NULLS LAST LIMIT 5""",
