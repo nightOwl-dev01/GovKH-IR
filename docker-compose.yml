@@ -1,0 +1,25 @@
+# GovKH Search services. For now only the database: PostgreSQL 18 with pgvector and pg_trgm.
+#   docker compose up -d db
+# It listens on host port 5434 so it does not clash with the development cluster on 5433.
+# Point the backend at it with:
+#   export GOVKH_DSN=postgresql://govkh:govkh@127.0.0.1:5434/govkh
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: govkh
+      POSTGRES_PASSWORD: govkh
+      POSTGRES_DB: govkh
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - govkh_pg:/var/lib/postgresql
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "maintenance_work_mem=1GB"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U govkh -d govkh"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  govkh_pg:
