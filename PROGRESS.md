@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-15 16:40 (crawl nearly finished; Phase 2 built and run on the first 5,636 documents)
+**Last updated:** 2026-11-28 (dev qrels from Claude pre-labels, E1 dev metrics; embedding model choice running)
 
 ## 1. Project in five lines
 
@@ -21,28 +21,47 @@ Update the status boxes and the "Last updated" line whenever work is done.
 
 ## 2. Where we are
 
-**Phase 1 crawl is nearly finished. Phase 2 (parse, OCR, enrich, chunk, lexical indexes) is built and was run
-on the 2026-11-14 manifest (5,636 documents). Dense embedding, Phase 3, 4 and 5 are not built yet.**
+**Stage A (TEAM_TODO.md) is complete as of 2026-11-27 14:30.** All 38,819 manifest sources are loaded, parsed, OCR'd
+(0 OCR failures), enriched, chunked and indexed with the five lexical indexes for both chunking strategies, and real
+Khmer and English queries return the expected documents. Press releases are kept and counted (38,819).
 
-| Figure (2026-11-15 16:35) | Value |
+**Stage B exit check met 2026-11-27:** `backend/govkh/retrieval.py` (`search()` contract, five lexical methods, filters,
+exact-reference lookup, grouping), `runs.py` (TREC runs + `search_runs`), `api.py` (FastAPI), `frontend/` (React search page),
+40 draft dev queries and a draft rubric in `evaluation/`, and E1 dev runs in `evaluation/runs/working/`. Partly done
+Stage B items are marked 🟡 in TEAM_TODO.md. Dense embedding, hybrid, boost, RAG and labelling are not built yet.
+
+| Figure (2026-11-27 14:30) | Value |
 |---|---|
-| Files downloaded by the crawler | 28,642 (1,294 pending: MRD 801, ODC 415, MAFF 74) |
-| Retained in the manifest | 5,636, **stale**: `process` has not been rerun since the crawl resumed |
-| Original data on disk | 24 GB in `crawler/data/raw` |
-| Free disk space | **5.6 GB. Watch this.** |
-| Loaded into PostgreSQL | 5,636 sources; 4,709 parsed, 925 waiting for the second `parse` (OCR done), 2 unsupported |
-| OCR | 911 files done with Tesseract khm+eng, 0 failed (112 min, 12 workers) |
-| Chunks | 27,202 structure children, 9,896 parents, 22,578 fixed-size |
-| Lexical indexes | BM25 nosplit / word / trigram, TF-IDF, Boolean: built on the 4,709 parsed documents |
+| Files downloaded by the crawler | 47,464 (896 left pending: MRD 821, host paused after HTTP 500s; MAFF 74) |
+| Retained in the manifest | **38,819** (13,363 excluding press releases); rejected 4,906, duplicates 3,739 |
+| Retained by family | legal_instrument 7,779, announcement 29,118, procedure 673, report 885, form_fee 350 |
+| MoI-related records (via ODC archive) | 62 (28 direct "Ministry of Interior", 34 co-issued) |
+| Original data on disk | about 27 GB in `crawler/data/raw` |
+| Free disk space | 40 GB (backend indexes 2.2 GB, OCR cache 233 MB) |
+| Loaded into PostgreSQL | 38,819 sources = manifest (0 orphan documents); documents: 32,011 parsed, 6,792 from OCR, 13 empty, 3 unsupported, 0 errors |
+| OCR | **complete**: 6,792 documents, 0 failed. Mean confidence 72.5; 564 below 60. The 13 failures cached by the interrupted 2026-11-15 run were retried and recovered (bad caches kept in `backend/data/ocr_failed_2026-11-15/`) |
+| Chunks | structure: 294,606 children + 95,862 parents; fixed: 211,357 (from 38,803 documents with text) |
+| Lexical indexes | **built 2026-11-27 14:25** in 12.5 min. structure: BM25 nosplit (3.8M vocab, 489 MB), word (1.55M, 299 MB), trigram (1.30M, 773 MB), TF-IDF 151 MB, Boolean; fixed: BM25 word (299 MB), TF-IDF 149 MB. Query: 1-3 ms warm, 0.7-2.9 s first load |
+| Relations / status | references 15,959, amends 1,103, translation_of 292, implements 229, repeals 43; status in force 4,091, amended 188, repealed 179, unknown 34,361 |
 
 **Immediate next actions, in order:**
-1. Wait for `full_crawl.sh` to finish (it runs `process` itself), then read the retained count in
-   `crawler/data/reports/corpus_report.md`.
-2. From `backend/`: `load`, `parse`, `ocr`, `parse`, `enrich`, `chunk`, `index` (section 5). All incremental.
-3. Decide the embedding plan (see section 6: the GPU does about 4 chunks/s with BGE-M3), then `embed`.
-4. Build `retrieval.py` (RRF, boost, rerank, grouping), then RAG, API, frontend, evaluation.
+1. Team: review the 40 draft dev queries and the rubric (`evaluation/`), add ~25 queries each, write the **test** queries
+   separately without looking at system output (tasks 4.1-4.3).
+2. **E1 dev results** (`evaluation/results/working.dev.md`, on unchecked Claude pre-labels of the 1,818 pooled pairs):
+   nDCG@10 bm25_trigram 0.560, bm25_word 0.551, tfidf 0.544 (structure; differences not significant), bm25_word.fixed 0.526,
+   nosplit 0.288. Khmer queries ~0.77-0.82, English ~0.27-0.31: dense/cross-lingual is the gap. Next: **team review is open** (`evaluation/REVIEW.md`):
+   each member fills `evaluation/review/<role>.csv` (4.7, 31% of pairs, includes the 100-pair kappa overlap for 4.8).
+   OpenAI labelling (`govkh label`) stays available once the account has credits.
+3. Embedding plan, then `embed` (Stage C): 294,606 structure chunks is about 20 h with BGE-M3 at 4 chunks/s (section 6).
+   Model choice (2.9) can use the 40 dev queries now. `dense` and `hybrid` are wired in `search()` and turn on once vectors exist.
+4. Data fixes found in Stage B: the Law on Taxation exists twice (GDT and ODC copies, ODC number truncated to `0523/004`),
+   so near-duplicate laws across sites need merging (task 1.7); some relations are mislabelled (Prakas 6375 "amends"
+   Sub-decree 60; task 2.6); `នស/រកម/1215/015` is stored on two different laws (task 2.7).
+5. Long runs: wrap them in `systemd-inhibit --what=sleep:idle` (laptop sleep killed one `index` run).
 
 ## 3. Phases and tasks
+
+Detailed per-role steps with a "Done when" outcome for each: [TEAM_TODO.md](TEAM_TODO.md) (written 2026-11-26).
 
 Status: `[x]` done, `[~]` partly done, `[ ]` not started. Section numbers refer to the proposal.
 
@@ -55,10 +74,10 @@ Status: `[x]` done, `[~]` partly done, `[ ]` not started. Section numbers refer 
 - [x] Source audit (`data/reports/source_audit.md`) — 6.3
 - [x] Excel status report: `Docs/GovKH_Crawl_Status_Report.xlsx` (rebuild: `report_xlsx.py`)
 - [x] Tests: 14 pass (`../.venv/bin/python -m pytest` in `crawler/`)
-- [~] Full crawl: 28,642 downloaded, 1,294 pending, still running (resumed 2026-11-15 11:17)
-- [ ] Reach 10,001 retained: unknown until `process` reruns at the end of the crawl; if short, widen sources (section 6)
-- [ ] MoEYS: firewall rejected ~300 file downloads. Retry slowly (`delay: 5` in sources.yaml, reset skipped rows) or drop
-- [ ] Decide whether press releases count (`include_press` in `config/settings.yaml`; report shows both counts). Team or lecturer decision
+- [x] Full crawl: finished 2026-11-26 14:41, 47,464 downloaded; 896 left pending (MRD host paused on HTTP 500, MAFF 74)
+- [x] Reach 10,001 retained: 38,819 retained, 13,349 excluding press releases (`data/reports/corpus_report.md`)
+- [x] MoEYS: rechecked 2026-11-26 with one request after 12 days idle: the F5/Volterra firewall still answers "Request Rejected" (HTTP 200, HTML) for the crawler's file URLs, so it is not a rate limit. Recorded as blocked (12 files kept, 300 not collectable);
+- [x] Press releases: kept and counted (team decision 2026-11-27; `include_press: true`). Counted corpus 38,819 (13,363 without press)
 - [ ] Freeze corpus snapshot (week 5)
 
 ### Phase 2: Parsing and indexing (Indexing Engineer, weeks 1-4) — `[~]`
@@ -80,31 +99,35 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       contextual header, fixed 512-token baseline with 64 overlap — 8.5
 - [~] Metadata enrichment (`enrich.py`): rules done (GDT catalogue gives number, date and status for 258 documents;
       title and pre-preamble text rules; relations by cited number; status from relations). The language-model pass
-      (`enrich --llm`) is written but has not been run. Only 9 phrase relations so far: rerun after OCR text is parsed — 8.6
-- [~] Indexes: BM25 word / trigram / nosplit (bm25s), TF-IDF and Boolean (`lexical.py`) built; B-tree and pg_trgm in the
-      schema. Vector index: `dense.py` written (exact matrix + hnswlib HNSW m=16, ef_construction=64; pgvector when present),
+      (`enrich --llm`) is written but has not been run. Rerun on the OCR text 2026-11-27: 17,626 relations (see section 2) — 8.6
+- [~] Indexes: BM25 word / trigram / nosplit (bm25s), TF-IDF and Boolean (`lexical.py`) built on the full corpus 2026-11-27;
+      `build()` now does one tokeniser mode at a time (peak memory one mode; the all-modes version hit 10 GB + full swap).
+      B-tree and pg_trgm in the schema. Vector index: `dense.py` written (exact matrix + hnswlib HNSW m=16, ef_construction=64; pgvector when present),
       **not run yet** — 9
 - [ ] Embedding model choice on ~30 dev queries by Recall@20: BGE-M3, multilingual-e5-large, Qwen3-Embedding, EmbeddingGemma — 9.1
 - [ ] Tests for `backend/govkh` (`backend/tests/` is empty)
 
-### Phase 3: Retrieval (Retrieval Engineer, weeks 1-4) — `[ ]`
-- [ ] Boolean, TF-IDF + cosine, BM25 x3 (no segmentation, word, trigram) — 10.1
-- [ ] Dense search (pgvector), hybrid RRF (k=60, top 100 + 100) — 10.3
-- [ ] Query processing: language detection, same normalisation, exact-reference detection, filters — 10.2
+### Phase 3: Retrieval (Retrieval Engineer, weeks 1-4) — `[~]`
+- [x] Boolean, TF-IDF + cosine, BM25 x3 (no segmentation, word, trigram) through `retrieval.search()` — 10.1
+- [~] Dense search, hybrid RRF (k=60, top 100 + 100): wired in `search()`, unavailable until embeddings exist — 10.3
+- [~] Query processing: language detection, same normalisation, exact-reference detection (24 tests), metadata filters;
+      filter extraction from query text still to do. Instrument numbers restart yearly: a bare number is only used
+      when unambiguous or narrowed by an instrument word — 10.2
 - [ ] Status and recency boost (tuned on dev, frozen before test) — 10.3
 - [ ] Optional cross-encoder rerank of top 50 (droppable) — 10.3
 - [ ] RAG: top 5-8 with parent sections, citations, "not found in official sources" refusal, repealed/amended warning — 10.4
 
-### Phase 4: Evaluation (Evaluation Engineer, weeks 1-5) — `[ ]`
-- [ ] 100-150 queries, Khmer + English, 9 query types, dev/test split — 12.1
-- [ ] Pooling top 20 per method, graded 0-3, LLM pre-label + 30% human check, Cohen's kappa, TREC qrels — 12.2
-- [ ] Metrics with ranx: nDCG@10 (main), Recall@50, MRR, P@5, MAP, latency p50/p95, index cost — 12.3
+### Phase 4: Evaluation (Evaluation Engineer, weeks 1-5) — `[~]`
+- [~] 100-150 queries (40 dev drafted in `evaluation/queries.jsonl`, rubric draft in `evaluation/rubric.md`;
+      E1 dev runs in `evaluation/runs/working/`), Khmer + English, 9 query types, dev/test split — 12.1
+- [~] Pooling top 20 per method (done: 1,818 dev pairs), model pre-labels (done by Claude), qrels (done); human check + kappa to do, graded 0-3, LLM pre-label + 30% human check, Cohen's kappa, TREC qrels — 12.2
+- [x] Metrics script (`govkh metrics`; latency p50/p95 from search_runs; index cost still to tabulate) with ranx: nDCG@10 (main), Recall@50, MRR, P@5, MAP, latency p50/p95, index cost — 12.3
 - [ ] Experiments E1-E8 and RAG vs no-retrieval on ~30 queries — 12.4, 12.5
 - [ ] Report per query type and per language; error analysis — 12.6
 
-### Phase 5: Application (Application Engineer, weeks 1-5) — `[ ]`
-- [ ] FastAPI: search, document detail, answer, feedback, evaluation endpoints — 7
-- [ ] React UI: bilingual search, method selector, filters, results with official badge and status warning, document view, RAG citations view, admin counts — 13.1
+### Phase 5: Application (Application Engineer, weeks 1-5) — `[~]`
+- [~] FastAPI (`govkh/api.py`): health, methods, search, documents, feedback, admin stats; answer returns 501 — 7
+- [~] React UI (`frontend/`, search page + document panel; see TEAM_TODO 5.x for what is missing): bilingual search, method selector, filters, results with official badge and status warning, document view, RAG citations view, admin counts — 13.1
 - [ ] Docker Compose for app + API + DB; README with run and demo steps — 17.1
 
 ### Phase 6: Integration and delivery (all, week 5) — `[ ]`
@@ -145,11 +168,20 @@ P=../.venv/bin/python
 $P -m govkh initdb; $P -m govkh load; $P -m govkh parse    # schema, manifest -> sources, text
 $P -m govkh ocr --workers 12; $P -m govkh parse            # OCR (hours), then pick up the results
 $P -m govkh enrich [--llm]; $P -m govkh chunk; $P -m govkh index; $P -m govkh embed
+$P -m govkh stats                                          # corpus, chunk, index and query counts
+$P -m govkh queries; $P -m govkh run --strategy structure --split dev   # evaluation runs (TREC + search_runs)
+$P -m govkh pool; $P -m govkh label; $P -m govkh qrels; $P -m govkh metrics   # pools -> model labels -> qrels -> tables
+$P -m govkh.model_choice                                   # embedding model comparison -> evaluation/results/model_choice.md
+../.venv/bin/uvicorn govkh.api:app --port 8000             # API, docs at http://127.0.0.1:8000/docs
+../.venv/bin/python -m pytest                              # backend tests
 ```
 
+Frontend (from `Project/frontend`): `npm install` once, then `npm run dev` (http://localhost:5173, proxies `/api`).
+
 - Every step is incremental. Settings and env overrides: `backend/govkh/config.py`. Logs: `backend/data/logs/`.
-- Indexes: `backend/data/index/<structure|fixed>/`. Python API: `lexical.get(strategy).bm25(query, mode, k)`,
-  `.tfidf()`, `.boolean()`; `dense.get(strategy).search(query, k, ann=False)`.
+- Search entry point for the API and evaluation: `retrieval.search(query, method, k, strategy, filters)`.
+- Indexes: `backend/data/index/<structure|fixed>/`. Low-level API: `lexical.get(strategy).bm25(query, mode, k)`,
+  `.tfidf()`, `.boolean()` return **row positions** (map them with `.chunk_ids`); `dense.get(strategy).search(query, k, ann=False)`.
 
 ## 6. Decisions and constraints already made
 
@@ -157,9 +189,11 @@ $P -m govkh enrich [--llm]; $P -m govkh chunk; $P -m govkh index; $P -m govkh em
 - Google Drive files embedded on official pages are downloaded even though Drive's robots.txt disallows
   its download endpoint (user decision; `fetch_embedded_files` in settings).
 - Bot protection is never bypassed. Not crawlable: MEF, NBC, MoI, TRC, MFAIC (challenge/WAF even in a
-  headless browser). Also off: NSSF (no content), MLVT (HTTP 500), Senate (photo galleries), NIS and
+  headless browser). MoI direct crawl returns Cloudflare 403; MoI content reaches corpus via ODC archive (62 records). MoEYS is partly blocked (firewall rejects file downloads; 12 kept, 300 not collectable). Also off: NSSF (no content), MLVT (HTTP 500), Senate (photo galleries), NIS and
   National Assembly (unreachable).
-- Press releases are collected and flagged `is_press`; whether they count toward 10,001 is undecided.
+- Press releases are kept, indexed and counted toward 10,001 (team decision 2026-11-27): they serve the announcements
+  query type and recent events. They stay flagged `is_press` so search can filter or down-weight them, and the report
+  states both counts (38,819 with, 13,363 without). Confirm with the lecturer that news items count as documents.
 - OCM press and MoE WordPress APIs are very slow (35-140 s per batch); MRD posts API returns 500, so MRD uses its sitemap.
 - If the corpus falls short: add ODC `library_record` items issued by government bodies, retry NIS/National
   Assembly/MLVT, widen date ranges (proposal 6.3), or ask the lecturer about the counting rule.
@@ -171,6 +205,7 @@ $P -m govkh enrich [--llm]; $P -m govkh chunk; $P -m govkh index; $P -m govkh em
 - GPU (GTX 1650, 4 GB): BGE-M3 runs at about 4.2 chunks/s in float32 for 400-500 token chunks; float16 is slower (1.0).
   A full corpus of ~150k chunks would take about 10 hours. Options: embed the `structure` strategy only, cap the
   sequence length, or pick a smaller model in the model-choice step.
-- Language model: `OPENAI_API_KEY` is set in the environment and works. Default model `gpt-4.1-mini`. Not used yet.
+- Language model: `OPENAI_API_KEY` is set, but on 2026-11-28 the account had **no credits** (HTTP 429 insufficient_quota).
+  Default model `gpt-4.1-mini`. Not used yet.
 - Evaluation is planned at document level (qrels keyed by `source_id`) so both chunking strategies share judgments.
 - Licence: MIT for code; collected documents are not redistributed.
