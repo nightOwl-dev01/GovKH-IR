@@ -29,7 +29,7 @@ thin_text_chars: 300      # an HTML page with less text is "thin"
 landing_text_chars: 600   # a page with less text that has attachments is only a landing page
 scanned_chars_per_page: 50
 near_dup_threshold: 0.9
-include_press: true       # press releases / activity news: decided after the Week 1 audit (proposal 6.3)
+include_press: true       # press releases / activity news: kept and counted (team decision 2026-11-27; flagged is_press)
 download_page_images: true
 max_page_images: 10
 

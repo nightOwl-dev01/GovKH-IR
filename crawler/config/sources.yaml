@@ -304,7 +304,10 @@ sources:
     domains: [www.interior.gov.kh]
     default_language: km
     enabled: false
-    notes: robots.txt allows search use (Content-Signal search=yes, ai-train=no) but the pages sit behind a 403 bot challenge.
+    notes: >
+      robots.txt allows search use (Content-Signal search=yes, ai-train=no) but the pages sit behind a
+      403 bot challenge. Rechecked 2026-11-26: still a Cloudflare challenge (403) on pages, sitemap and
+      wp-json.
 
   - id: trc
     institution: Telecommunication Regulator of Cambodia
@@ -323,7 +326,10 @@ sources:
       - type: moeys
         api: https://moeys.gov.kh/api/v1/web/get-lawlegislation-category
         file_base: https://moeys.gov.kh/
-    notes: Client-rendered site; its own JSON API lists every legal document with a direct file path.
+    notes: >-
+      Client-rendered site; its own JSON API lists every legal document with a direct file path.
+      Partly blocked: the F5/Volterra firewall answers "Request Rejected" to file downloads (rechecked 2026-11-26).
+      12 files kept, 300 not collectable. Not bypassed; listed as a blocked source in the report.
 
   - id: nssf
     institution: National Social Security Fund
