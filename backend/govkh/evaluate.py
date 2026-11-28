@@ -348,17 +348,17 @@ def import_labels(path: str, assessor: str, labeled_by: str = "model") -> dict:
 
 
 # --------------------------------------------------------------------------------------------- 4.7 / 4.8 human review
-REVIEWERS = ["data_engineer", "indexing_engineer", "retrieval_engineer", "evaluation_engineer", "application_engineer"]
+REVIEWERS = ["reviewer_1", "reviewer_2", "reviewer_3", "reviewer_4"]  # the four members; the lead does not review
 REVIEW_COLUMNS = ["query_id", "query_type", "query", "source_id", "title", "institution", "doc_number", "issue_date",
                   "url", "human_grade", "notes"]
 
 
-def review_sheets(snapshot: str = "working", zeros_per_query: int = 7, overlap_per_reviewer: int = 20,
+def review_sheets(snapshot: str = "working", zeros_per_query: int = 7, overlap_per_reviewer: int = 25,
                   seed: int = 13) -> dict:
     """Blind review sheets (task 4.7) plus a double-labelled overlap for Cohen's kappa (task 4.8).
 
     Sample per query: every pair the model graded >= 1 plus `zeros_per_query` random model-0 pairs (~30% of the pool).
-    Queries are split across the five reviewers so one person judges a whole query. Each reviewer also gets
+    Queries are split across the four reviewers so one person judges a whole query. Each reviewer also gets
     `overlap_per_reviewer` pairs from the next reviewer's sample, which both label independently. The model grade is
     not shown, so human labels are independent of it."""
     import csv

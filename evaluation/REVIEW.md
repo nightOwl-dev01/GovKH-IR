@@ -1,6 +1,6 @@
 # Relevance review task (TEAM_TODO 4.7 and 4.8)
 
-**Status:** open since 2026-11-28. **Who:** all five members. **Time:** about 2-3 hours each (133 rows).
+**Status:** open since 2026-11-28. **Who:** the four reviewers (the lead is on other tasks). **Time:** about 3 hours each (~165 rows).
 
 ## Why
 
@@ -8,21 +8,20 @@ The E1 results in `results/working.dev.md` are computed on relevance labels that
 document titles and metadata only. The course rules (CONTRIBUTING.md, "Rules for evaluation") say a label counts as
 human only after a team member checks it. We need:
 
-- **4.7:** humans check at least 30% of the 1,818 pooled (query, document) pairs. Your sheets cover 562 pairs (31%).
+- **4.7:** humans check at least 30% of the 1,818 pooled (query, document) pairs. The four sheets cover 562 pairs (31%).
 - **4.8:** two people label the same 100 pairs independently, so we can report Cohen's kappa in the report.
 
 ## Your sheet
 
-| Role | File |
+| Reviewer | File |
 |---|---|
-| Data Engineer | `evaluation/review/data_engineer.csv` |
-| Indexing Engineer | `evaluation/review/indexing_engineer.csv` |
-| Retrieval Engineer | `evaluation/review/retrieval_engineer.csv` |
-| Evaluation Engineer | `evaluation/review/evaluation_engineer.csv` |
-| Application Engineer | `evaluation/review/application_engineer.csv` |
+| Reviewer 1 | `evaluation/review/reviewer_1.csv` |
+| Reviewer 2 | `evaluation/review/reviewer_2.csv` |
+| Reviewer 3 | `evaluation/review/reviewer_3.csv` |
+| Reviewer 4 | `evaluation/review/reviewer_4.csv` |
 
-Each sheet has 14-16 whole queries (you judge every sampled document of a query, so your grades are consistent),
-plus about 20 rows from another member's queries. Those 20 are the kappa overlap: **do not discuss them with anyone
+The lead announces who is reviewer 1-4. Each sheet has about 10 whole queries (you judge every sampled document of a
+query, so your grades are consistent), plus 25 rows from another reviewer's queries. Those 20 are the kappa overlap: **do not discuss them with anyone
 until everyone has submitted.**
 
 The model's grade is deliberately **not** in the sheet. Judge each row yourself.
@@ -41,15 +40,18 @@ The model's grade is deliberately **not** in the sheet. Judge each row yourself.
    unreadable OCR, a duplicate document, a judgement call.
 5. Save as **CSV (UTF-8)** with the same file name. Do not add, remove, reorder or rename columns, and do not change
    `query_id` or `source_id`.
-6. Submit on a branch and open a pull request (CONTRIBUTING.md workflow):
+6. Submit straight to `main` (lead's decision for this task; no branch or pull request). **Only add your own
+   CSV.** Do not edit, add or commit any other file, so nobody gets a merge conflict:
 
    ```bash
-   git checkout -b evaluation/review-<your-role>          # e.g. evaluation/review-data-engineer
-   git add evaluation/review/<your-role>.csv
-   git commit -m "Add human relevance labels for <your-role> review sheet"
-   git push -u origin evaluation/review-<your-role>
-   gh pr create --fill                                     # or open the PR on GitHub
+   git pull                                    # get the latest main first
+   git add evaluation/review/reviewer_N.csv    # your file only; never `git add .`
+   git commit -m "Add human relevance labels for reviewer N"
+   git pull --rebase                           # pick up the others' commits
+   git push
    ```
+
+   If `git status` shows other files changed on your machine, leave them uncommitted, or ask the lead.
 
 ## Grades at a glance
 
@@ -66,7 +68,7 @@ From `Project/backend`:
 
 ```bash
 P=../.venv/bin/python
-for r in data_engineer indexing_engineer retrieval_engineer evaluation_engineer application_engineer; do
+for r in reviewer_1 reviewer_2 reviewer_3 reviewer_4; do
   $P -m govkh review-import --file ../evaluation/review/$r.csv --assessor "<that member's name>"
 done
 $P -m govkh agreement     # kappa human-human (100 overlap pairs) and model-human -> evaluation/results/agreement.json

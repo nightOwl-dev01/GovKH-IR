@@ -50,7 +50,7 @@ Stage B items are marked 🟡 in TEAM_TODO.md. Dense embedding, hybrid, boost, R
 2. **E1 dev results** (`evaluation/results/working.dev.md`, on unchecked Claude pre-labels of the 1,818 pooled pairs):
    nDCG@10 bm25_trigram 0.560, bm25_word 0.551, tfidf 0.544 (structure; differences not significant), bm25_word.fixed 0.526,
    nosplit 0.288. Khmer queries ~0.77-0.82, English ~0.27-0.31: dense/cross-lingual is the gap. Next: **team review is open** (`evaluation/REVIEW.md`):
-   each member fills `evaluation/review/<role>.csv` (4.7, 31% of pairs, includes the 100-pair kappa overlap for 4.8).
+   the four reviewers fill `evaluation/review/reviewer_1..4.csv` and push to main (4.7, 31% of pairs, includes the 100-pair kappa overlap for 4.8).
    OpenAI labelling (`govkh label`) stays available once the account has credits.
 3. Embedding plan, then `embed` (Stage C): 294,606 structure chunks is about 20 h with BGE-M3 at 4 chunks/s (section 6).
    Model choice (2.9) can use the 40 dev queries now. `dense` and `hybrid` are wired in `search()` and turn on once vectors exist.

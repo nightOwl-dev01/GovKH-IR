@@ -286,7 +286,7 @@ index; extraction-quality report; index-cost table; tests; schema matching the d
       (5 sub-decrees numbered 187: seed 3, others 2), D027 (Prakas 575/2024 graded current, seed 543/2021 capped at 1).
 - [~] **4.7 Human verification:** at least 30% of all labels, and all labels for the test set's top results.
       Split the work across all five members (simple labeling sheet or a small admin page from the Application Engineer).
-      🟡 2026-11-28: blind review sheets in `evaluation/review/<role>.csv` (562 pairs = 31%, 132-133 rows each),
+      🟡 2026-11-28: blind review sheets in `evaluation/review/reviewer_1..4.csv` (562 pairs = 31%, ~165 rows each, four reviewers; submit to main),
       instructions in `evaluation/REVIEW.md`; import with `python -m govkh review-import --file ... --assessor ...`.
       *Done when:* verified labels are marked `labeled_by = human` with the assessor's name.
 - [~] **4.8 Agreement:** two assessors label the same ~100 pairs; report Cohen's kappa (and model-vs-human agreement).
