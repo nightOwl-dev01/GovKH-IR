@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-28 (dev qrels from Claude pre-labels, E1 dev metrics; embedding model choice running)
+**Last updated:** 2026-11-28 (data fixes: duplicates, relations, document numbers; E1 refreshed)
 
 ## 1. Project in five lines
 
@@ -42,7 +42,7 @@ Stage B items are marked 🟡 in TEAM_TODO.md. Dense embedding, hybrid, boost, R
 | OCR | **complete**: 6,792 documents, 0 failed. Mean confidence 72.5; 564 below 60. The 13 failures cached by the interrupted 2026-11-15 run were retried and recovered (bad caches kept in `backend/data/ocr_failed_2026-11-15/`) |
 | Chunks | structure: 294,606 children + 95,862 parents; fixed: 211,357 (from 38,803 documents with text) |
 | Lexical indexes | **built 2026-11-27 14:25** in 12.5 min. structure: BM25 nosplit (3.8M vocab, 489 MB), word (1.55M, 299 MB), trigram (1.30M, 773 MB), TF-IDF 151 MB, Boolean; fixed: BM25 word (299 MB), TF-IDF 149 MB. Query: 1-3 ms warm, 0.7-2.9 s first load |
-| Relations / status | references 15,959, amends 1,103, translation_of 292, implements 229, repeals 43; status in force 4,091, amended 188, repealed 179, unknown 34,361 |
+| Relations / status | (2026-11-28) references 9,999, amends 56, repeals 12, implements 4 (phrase) + translation_of 292; status in force 4,051, amended 75, repealed 164, unknown 34,528; 9 duplicates hidden |
 
 **Immediate next actions, in order:**
 1. Team: review the 40 draft dev queries and the rubric (`evaluation/`), add ~25 queries each, write the **test** queries
@@ -54,9 +54,10 @@ Stage B items are marked 🟡 in TEAM_TODO.md. Dense embedding, hybrid, boost, R
    OpenAI labelling (`govkh label`) stays available once the account has credits.
 3. Embedding plan, then `embed` (Stage C): 294,606 structure chunks is about 20 h with BGE-M3 at 4 chunks/s (section 6).
    Model choice (2.9) can use the 40 dev queries now. `dense` and `hybrid` are wired in `search()` and turn on once vectors exist.
-4. Data fixes found in Stage B: the Law on Taxation exists twice (GDT and ODC copies, ODC number truncated to `0523/004`),
-   so near-duplicate laws across sites need merging (task 1.7); some relations are mislabelled (Prakas 6375 "amends"
-   Sub-decree 60; task 2.6); `នស/រកម/1215/015` is stored on two different laws (task 2.7).
+4. Data fixes done 2026-11-28 (`Docs/data_fixes_2026-11-28.md`): 9 cross-site duplicate laws merged and hidden,
+   relations rebuilt with number + year identity (amends 1,119 → 56; hand precision 13/15 typed, 14/15 references),
+   184 wrong document numbers removed, 18 number conflicts (39 docs, incl. `1215/015`) flagged for the Data Engineer
+   to verify in `Docs/number_conflicts_to_verify.csv`.
 5. Long runs: wrap them in `systemd-inhibit --what=sleep:idle` (laptop sleep killed one `index` run).
 
 ## 3. Phases and tasks
@@ -105,7 +106,7 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       B-tree and pg_trgm in the schema. Vector index: `dense.py` written (exact matrix + hnswlib HNSW m=16, ef_construction=64; pgvector when present),
       **not run yet** — 9
 - [ ] Embedding model choice on ~30 dev queries by Recall@20: BGE-M3, multilingual-e5-large, Qwen3-Embedding, EmbeddingGemma — 9.1
-- [ ] Tests for `backend/govkh` (`backend/tests/` is empty)
+- [~] Tests for `backend/govkh`: 39 pass (query processing 24, enrich rules 15)
 
 ### Phase 3: Retrieval (Retrieval Engineer, weeks 1-4) — `[~]`
 - [x] Boolean, TF-IDF + cosine, BM25 x3 (no segmentation, word, trigram) through `retrieval.search()` — 10.1

@@ -85,9 +85,11 @@ Drop in this order: table/form extraction, E8, reranker, E7.
 - [ ] **1.6 Spot-check 50 random retained documents** (10 per large source): is it really government-issued,
       is the title right, does the file open, is the URL still the source.
       *Done when:* a short table in `data/reports/spot_check.md` with pass/fail per document and the error rate.
-- [ ] **1.7 Check deduplication.** Review 20 near-duplicate pairs flagged by MinHash: are they true duplicates
+- [~] **1.7 Check deduplication.** Review 20 near-duplicate pairs flagged by MinHash: are they true duplicates
       or different versions (amendment, translation)?
       *Done when:* precision of the dedup on that sample is written down; any rule fix is merged with a test.
+      🟡 2026-11-28: cross-site duplicates fixed (9 GDT/ODC laws merged via `sources.dup_of`, hidden from search;
+      `Docs/data_fixes_2026-11-28.md`). The 20-pair MinHash precision review is still to do.
 - [ ] **1.8 Remove ineligible items** (photo galleries, pages listing private individuals, non-government publishers).
       *Done when:* the manifest has an `excluded_reason` for every dropped item and the count is updated.
 - [ ] **1.9 Rebuild the Excel status report:** `python report_xlsx.py . ../Docs/GovKH_Crawl_Status_Report.xlsx`.
@@ -142,8 +144,10 @@ documents; dedup report; spot-check report; provenance validation result; corpus
 - [ ] **2.5 Run `enrich --llm`** with `gpt-4.1-mini` on documents where the rules left title, number, date or status empty.
       Log tokens and cost.
       *Done when:* missing-field counts before and after are in PROGRESS.md; cost is recorded.
-- [ ] **2.6 Rerun relation extraction** on the OCR text (amends, repeals, implements, references, translation_of).
+- [x] **2.6 Rerun relation extraction** on the OCR text (amends, repeals, implements, references, translation_of).
       *Done when:* `doc_relations` row counts per type are recorded; 30 random relations checked by hand with precision written down.
+      ✅ 2026-11-28: year-aware citation matching, preamble rule, hierarchy rule. amends 1,119 → 56, references 15,959 → 9,999.
+      Final hand check: references 14/15, amends/repeals/implements 13/15 (`Docs/data_fixes_2026-11-28.md`).
 - [ ] **2.7 Extraction-quality report** (`backend/data/reports/extraction_quality.md`):
       - parse success rate per file type; OCR rate, mean `ocr_confidence`, share of low-confidence files;
       - Khmer text quality before/after OCR on 20 legacy-font PDFs;
