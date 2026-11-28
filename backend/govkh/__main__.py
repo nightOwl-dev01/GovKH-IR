@@ -8,11 +8,20 @@ import time
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="govkh")
-    p.add_argument("step", choices=["initdb", "load", "parse", "ocr", "tables", "enrich", "chunk", "index", "embed", "all", "stats"])
+    p.add_argument("step", choices=["initdb", "load", "parse", "ocr", "tables", "enrich", "chunk", "index", "embed", "all",
+                                    "stats", "queries", "run", "pool", "label", "qrels", "metrics", "review-sheets", "review-import",
+                                    "agreement"])
     p.add_argument("--workers", type=int, default=12)
     p.add_argument("--limit", type=int)
     p.add_argument("--llm", action="store_true", help="enrich: let the language model fill what the rules missed")
     p.add_argument("--strategy", default="structure,fixed")
+    p.add_argument("--method", default="boolean,tfidf,bm25_nosplit,bm25_word,bm25_trigram",
+                   help="run: comma-separated retrieval methods")
+    p.add_argument("--split", default="dev", help="run: dev | test | all")
+    p.add_argument("--k", type=int, default=100, help="run: documents per query")
+    p.add_argument("--file", help="review-import: filled review CSV")
+    p.add_argument("--assessor", help="review-import: your name (stored with every label)")
+    p.add_argument("--snapshot", default="working", help="run: corpus snapshot id, used in the run folder and run_id")
     a = p.parse_args()
 
     from . import db, ingest
@@ -44,6 +53,31 @@ def main() -> None:
         elif step == "stats":
             from . import stats
             out = stats.corpus()
+        elif step == "queries":
+            from . import runs
+            out = runs.load_queries()
+        elif step == "run":
+            from . import runs
+            out = runs.run(a.method.split(","), a.strategy.split(","), None if a.split == "all" else a.split,
+                           a.k, a.snapshot)
+        elif step in ("pool", "label", "qrels", "metrics"):
+            from . import evaluate
+            split = None if a.split == "all" else a.split
+            out = {"pool": lambda: evaluate.pool(a.snapshot),
+                   "label": lambda: evaluate.label(a.snapshot, a.limit),
+                   "qrels": lambda: evaluate.qrels(a.snapshot),
+                   "metrics": lambda: evaluate.metrics(a.snapshot, split)}[step]()
+        elif step == "review-sheets":
+            from . import evaluate
+            out = evaluate.review_sheets(a.snapshot)
+        elif step == "review-import":
+            from . import evaluate
+            if not (a.file and a.assessor):
+                raise SystemExit("review-import needs --file and --assessor")
+            out = evaluate.import_review(a.file, a.assessor)
+        elif step == "agreement":
+            from . import evaluate
+            out = evaluate.agreement()
         print(f"[{step}] {time.time() - t:.1f}s {json.dumps(out, ensure_ascii=False, default=str)}", flush=True)
 
     if a.step == "all":
