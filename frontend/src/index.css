@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans", "Noto Sans Khmer", system-ui, sans-serif;
+}
+
+/* Khmer stacks vowels and subscripts above and below the line; give it room. */
+body { line-height: 1.7; }
