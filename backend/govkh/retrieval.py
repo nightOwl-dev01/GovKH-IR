@@ -2,7 +2,8 @@
 
     search(query, method, k, strategy, filters, boost, rerank) -> SearchResponse
 
-Methods: boolean | tfidf | bm25_nosplit | bm25_word | bm25_trigram | dense | hybrid.
+Methods: boolean | tfidf | bm25_nosplit | bm25_word | bm25_trigram | dense | hybrid | ladr | ladr_adaptive.
+`ladr*` = Lexically-Accelerated Dense Retrieval (ladr.py): dense scores for BM25 seeds and their graph neighbours only.
 Pipeline (proposal 10.2-10.3): normalise and detect the query language, detect exact document references,
 retrieve chunk candidates, apply metadata filters, group by document (at most MAX_CHUNKS_PER_DOC chunks each),
 and return the top k documents. Exact reference matches are placed first.
@@ -25,7 +26,7 @@ from . import config, db, lexical
 from .text import normalize, query_language, tokenize
 
 LEXICAL_METHODS = ("boolean", "tfidf", "bm25_nosplit", "bm25_word", "bm25_trigram")
-METHODS = LEXICAL_METHODS + ("dense", "hybrid")
+METHODS = LEXICAL_METHODS + ("dense", "hybrid", "ladr", "ladr_adaptive")
 STRATEGIES = ("structure", "fixed")
 HYBRID_LEXICAL = "bm25_word"  # which BM25 variant feeds RRF; to be chosen from the E1 dev results (task 3.9)
 
@@ -307,6 +308,34 @@ def _dense(query: str, strategy: str, n: int, mask):
     return rows[ok], np.asarray(scores, dtype=np.float32)[ok]
 
 
+@lru_cache(maxsize=2)
+def _dense_of_lexical(strategy: str) -> np.ndarray:
+    """lexical row -> dense row (-1 when the chunk has no vector)."""
+    lex_row = _dense_alignment(strategy)
+    out = np.full(len(lexical.get(strategy).chunk_ids), -1, dtype=np.int64)
+    out[lex_row[lex_row >= 0]] = np.nonzero(lex_row >= 0)[0]
+    return out
+
+
+def _ladr(query: str, strategy: str, n: int, mask, adaptive: bool):
+    from . import dense, ladr
+    try:
+        d, _ = dense.get(strategy), ladr.graph(strategy)
+    except FileNotFoundError as e:
+        raise MethodUnavailable(str(e)) from e
+    lex_row = _dense_alignment(strategy)
+    dmask = None
+    if mask is not None:
+        dmask = np.where(lex_row >= 0, mask[np.clip(lex_row, 0, None)], 0).astype(np.float32)
+    seeds, _ = _lexical(ladr.SEED_METHOD, query, strategy, ladr.SEEDS, mask)
+    seeds = _dense_of_lexical(strategy)[seeds]
+    qvec = dense.encode([query], d.name, query=True)[0]
+    ids, scores = ladr.search(qvec, seeds[seeds >= 0], strategy, n, adaptive=adaptive, dmask=dmask)
+    rows = lex_row[ids]
+    ok = rows >= 0
+    return rows[ok], np.asarray(scores, dtype=np.float32)[ok]
+
+
 def rrf(*ranked: np.ndarray, k: int = config.RRF_K) -> tuple[np.ndarray, np.ndarray]:
     """Reciprocal Rank Fusion: each row scores sum(1 / (k + rank)) over the lists it appears in (rank from 1)."""
     acc: dict[int, float] = {}
@@ -326,6 +355,8 @@ def _candidates(method: str, query: str, strategy: str, n: int, mask):
         lex, _ = _lexical(HYBRID_LEXICAL, query, strategy, config.CANDIDATES, mask)
         den, _ = _dense(query, strategy, config.CANDIDATES, mask)
         return rrf(lex, den)
+    if method in ("ladr", "ladr_adaptive"):
+        return _ladr(query, strategy, n, mask, adaptive=method == "ladr_adaptive")
     raise ValueError(f"unknown method {method!r}; choose from {', '.join(METHODS)}")
 
 
