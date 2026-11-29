@@ -212,7 +212,10 @@ def llm(con, limit: int | None = None) -> Counter:
                     model=config.LLM_MODEL, temperature=0, response_format={"type": "json_object"},
                     messages=[{"role": "system", "content": _PROMPT},
                               {"role": "user", "content": f"Link text: {r['title']}\n\nFirst page:\n{r['head']}"}])
-                return r, json.loads(res.choices[0].message.content)
+                out = json.loads(res.choices[0].message.content)
+                if isinstance(out, list):  # the model sometimes wraps the object in a list
+                    out = out[0] if out and isinstance(out[0], dict) else {}
+                return r, out if isinstance(out, dict) else {"error": "not a JSON object"}
             except Exception as e:
                 if "429" in str(e) and attempt < 4:  # rate limit: back off and retry
                     time.sleep(15 * (attempt + 1))
@@ -248,9 +251,9 @@ def llm(con, limit: int | None = None) -> Counter:
                         (*upd.values(), Jsonb(src), r["source_id"]))
             for k in upd:
                 stats[f"llm_{k}"] += 1
-            if i % 200 == 0:
+            if i % 50 == 0:
                 con.commit()
-                print(f"enrich llm {i}/{len(todo)}", flush=True)
+                print(f"enrich llm {i}/{len(todo)} {dict(stats)}", flush=True)
     stats["llm_asked"] = len(todo)
     return stats
 
