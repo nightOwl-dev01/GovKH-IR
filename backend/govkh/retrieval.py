@@ -9,8 +9,9 @@ retrieve chunk candidates, apply metadata filters, group by document (at most MA
 and return the top k documents. Exact reference matches are placed first.
 
 `dense` and `hybrid` need embeddings (`python -m govkh embed`); until then they raise MethodUnavailable.
-`rerank` reorders the top RERANK_TOP documents with a cross-encoder (rerank.py); `boost` then moves repealed and
-amended documents down and recent ones up (_boost, weights in config).
+A year or "current" in the query reorders the first-stage top TIME_TOP (_time_order). `rerank` then reorders the top
+RERANK_TOP documents with a cross-encoder (rerank.py); `boost` moves repealed and amended documents down and recent
+ones up (_boost, weights in config).
 """
 from __future__ import annotations
 
@@ -108,6 +109,8 @@ class _Meta:
     language: np.ndarray
     status: np.ndarray
     year: np.ndarray             # 0 when unknown
+    title: np.ndarray
+    title_year: np.ndarray       # first year written in the title, 0 when none
     is_press: np.ndarray
     is_dup: np.ndarray           # a second copy of an instrument hosted elsewhere (sources.dup_of); never returned
 
@@ -122,7 +125,7 @@ def _meta(strategy: str) -> _Meta:
                JOIN sources s USING (source_id) WHERE c.chunking_strategy = %s AND NOT c.is_parent""",
             (strategy,)).fetchall()
         srcs = con.execute(
-            """SELECT source_id, institution, doc_type, doc_subtype, language, status,
+            """SELECT source_id, institution, doc_type, doc_subtype, language, status, title,
                       COALESCE(EXTRACT(YEAR FROM issue_date)::int, 0) AS year, is_press,
                       dup_of IS NOT NULL AS is_dup FROM sources""").fetchall()
     pos = {r["source_id"]: i for i, r in enumerate(srcs)}
@@ -134,7 +137,8 @@ def _meta(strategy: str) -> _Meta:
         return np.asarray([r[name] for r in srcs], dtype=dtype)
 
     return _Meta(chunk_ids, src_of_row, [r["source_id"] for r in srcs], col("institution"), col("doc_type"),
-                 col("doc_subtype"), col("language"), col("status"), col("year", np.int32), col("is_press", bool),
+                 col("doc_subtype"), col("language"), col("status"), col("year", np.int32), col("title"),
+                 np.asarray([(query_time(r["title"] or "")[0] or [0])[0] for r in srcs], dtype=np.int32), col("is_press", bool),
                  col("is_dup", bool))
 
 
@@ -387,6 +391,90 @@ def _boost(order: list[str], meta: _Meta, keep_first: int = 0, strategy: str = "
     return head + [sid for _, sid in sorted(enumerate(rest, 1), key=score, reverse=True)]
 
 
+# -- time in the query ---------------------------------------------------------------------------------
+_YEAR = re.compile(r"(?<!\d)(19[5-9]\d|20[0-4]\d|25[0-9]\d)(?!\d)")
+# "current", "latest", "in force"; not "new" alone ("New Year", "new model passport")
+_CURRENT = re.compile(r"\b(current(ly)?|latest|most recent|in force|in effect|now|today|up[- ]to[- ]date)\b|"
+                      r"ថ្មីបំផុត|ចុងក្រោយ|បច្ចុប្បន្ន|កំពុងអនុវត្ត|កំពុងប្រើ|ជាធរមាន|នាពេលនេះ", re.I)
+
+
+def query_time(text: str) -> tuple[list[int], bool]:
+    """Years named in a text (Buddhist-era years converted) and whether it asks for the current version."""
+    q = normalize(text).translate(_KM_DIGITS)
+    years = []
+    for m in _YEAR.finditer(q):
+        if re.search(r"(No\.?|N°|លេខ|/)\s*$", q[max(0, m.start() - 6):m.start()], re.I) or q[m.end():m.end() + 1] == "/":
+            continue  # a document number ("No. 2019", "លេខ ២០១៩/...")
+        y = int(m.group(1))
+        y = y - 543 if y >= 2500 else y  # ព.ស. 2568 -> 2025
+        if 1950 <= y <= 2049 and y not in years:
+            years.append(y)
+    return years, bool(_CURRENT.search(q))
+
+
+def _title_shape(title: str) -> set[str]:
+    """Character trigrams of a title without numbers, years and punctuation: yearly versions share a shape."""
+    t = re.sub(r"[0-9០-៩]+|no\.?|លេខ|ឆ្នាំ|[^\w]+", " ", (title or "").lower())
+    t = re.sub(r"\s+", "", t)
+    return {t[i:i + 3] for i in range(len(t) - 2)}
+
+
+def _time_order(order: list[str], meta: _Meta, years: list[int], current: bool, keep_first: int = 0,
+                strategy: str = "structure") -> list[str]:
+    """Reorder the first TIME_TOP documents for a query with a year or "current"; the rest keep their places."""
+    if not years and not current:
+        return order
+    pos = _src_pos(strategy)
+    head, mid, tail = order[:keep_first], order[keep_first:config.TIME_TOP], order[config.TIME_TOP:]
+    span = max(config.BOOST_YEAR_TO - config.BOOST_YEAR_FROM, 1)
+    wanted = set(years) | {y - 1 for y in years}  # the wage "for 2027" is set by a prakas of 2026
+
+    def info(sid):
+        i = pos.get(sid)
+        return (0, 0, "unknown", "") if i is None else \
+            (int(meta.year[i]), int(meta.title_year[i]), meta.status[i], meta.title[i] or "")
+
+    def matches(y, ty):
+        return y in wanted or ty in years
+
+    # 1. within a family of look-alike titles, the asked-for version takes the family's best place
+    shapes = [_title_shape(info(s)[3]) for s in mid]
+    family = list(range(len(mid)))
+    for i in range(len(mid)):
+        for j in range(i):
+            if family[j] == j and shapes[i] and shapes[j] and \
+                    len(shapes[i] & shapes[j]) / len(shapes[i] | shapes[j]) >= config.TIME_FAMILY_SIM:
+                family[i] = j
+                break
+
+    def preference(sid):
+        y, ty, st, _ = info(sid)
+        if years:
+            return 0 if matches(y, ty) else 1
+        return (st == "repealed", -(max(y, ty - 1) if (y or ty) else 0))  # newest first, repealed last
+
+    out = list(mid)
+    for f in set(family):
+        slots = [i for i in range(len(mid)) if family[i] == f]
+        if len(slots) > 1:
+            for i, sid in zip(slots, sorted((mid[i] for i in slots), key=lambda s: (preference(s), mid.index(s)))):
+                out[i] = sid
+
+    # 2. a mild rank-score factor for the year or recency
+    def score(item):
+        rank, sid = item
+        y, ty, st, _ = info(sid)
+        f = 1.0
+        if years:
+            f *= config.TIME_YEAR_MATCH if matches(y, ty) else (config.TIME_YEAR_MISS if (y or ty) else 1.0)
+        if current:
+            f *= config.TIME_STATUS.get(st, 1.0)
+            f *= 1 + config.TIME_RECENCY * (min(max((y - config.BOOST_YEAR_FROM) / span, 0.0), 1.0) if y else 0.0)
+        return f / (config.TIME_K + rank)
+
+    return head + [sid for _, sid in sorted(enumerate(out, 1), key=score, reverse=True)] + tail
+
+
 def _excerpt(text: str, query: str, width: int = 280) -> str:
     """A window of the chunk text around the first query term found, else its start."""
     flat = re.sub(r"\s+", " ", text).strip()
@@ -402,7 +490,8 @@ def _excerpt(text: str, query: str, width: int = 280) -> str:
 
 
 def search(query: str, method: str = "bm25_word", k: int = 10, strategy: str = "structure",
-           filters: Filters | dict | None = None, boost: bool = False, rerank: bool = False) -> SearchResponse:
+           filters: Filters | dict | None = None, boost: bool = False, rerank: bool = False,
+           time_aware: bool = True) -> SearchResponse:
     t0 = time.perf_counter()
     if method not in METHODS:
         raise ValueError(f"unknown method {method!r}; choose from {', '.join(METHODS)}")
@@ -432,6 +521,8 @@ def search(query: str, method: str = "bm25_word", k: int = 10, strategy: str = "
     ranked_src = [meta.source_ids[s] for s in groups]
     by_src = {meta.source_ids[s]: g for s, g in groups.items()}
     order = list(dict.fromkeys(exact + ranked_src))
+    if time_aware:
+        order = _time_order(order, meta, *query_time(query), keep_first=len(exact), strategy=strategy)
     if rerank:  # cross-encoder over (query, best chunk) of the top RERANK_TOP documents; exact matches stay first
         from . import rerank as rr
         best = {sid: int(meta.chunk_ids[g[0][0]]) for sid, g in by_src.items()}

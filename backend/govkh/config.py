@@ -70,6 +70,18 @@ BOOST_STATUS = {"in_force": 1.0, "unknown": 1.0, "amended": 0.9, "repealed": 0.7
 BOOST_RECENCY = 0.2              # up to +20% for the newest documents
 BOOST_K = 3                      # rank score 1/(BOOST_K + rank): steep, so the boost only swaps near neighbours (evaluation/results/boost.md)
 BOOST_YEAR_FROM, BOOST_YEAR_TO = 2000, 2026
+# Time in the query (error_analysis.md cause 2): a year ("2025", "ឆ្នាំ២០២៥") or "current" ("ដែលកំពុងអនុវត្ត") reorders
+# the first-stage top TIME_TOP before reranking. Tuned on the 8 dev queries with a year or "current"
+# (evaluation/results/ocr_time.md). First, within a family of look-alike titles (yearly prakas, yearly notices: character
+# trigram Jaccard >= TIME_FAMILY_SIM), the version from that year, or the newest, takes the family's best place.
+# Then a mild rank-score factor: 1/(TIME_K + rank) x TIME_YEAR_MATCH for a matching year, x (1 + TIME_RECENCY x recency).
+TIME_TOP = 30
+TIME_FAMILY_SIM = 0.4
+TIME_K = 10
+TIME_YEAR_MATCH = 1.5            # issued that year or the year before, or the year is in the title
+TIME_YEAR_MISS = 1.0             # a known year that does not match (a penalty hurt: off-topic documents of that year rose)
+TIME_RECENCY = 0.5               # "current": up to x1.5 for the newest documents
+TIME_STATUS = {"in_force": 1.0, "unknown": 1.0, "amended": 0.8, "repealed": 0.5}
 MAX_CHUNKS_PER_DOC = 3
 CONFIG_VERSION = "v1"
 
