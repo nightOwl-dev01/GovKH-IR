@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-29 (full embed; dense/hybrid/LADR dev runs; pool extended with 712 new pre-labels)
+**Last updated:** 2026-11-29 (hybrid fusion tuned, boost and cross-encoder reranker built and tuned on dev; pool 2,895 judged pairs)
 
 ## 1. Project in five lines
 
@@ -28,7 +28,7 @@ Khmer and English queries return the expected documents. Press releases are kept
 **Stage B exit check met 2026-11-27:** `backend/govkh/retrieval.py` (`search()` contract, five lexical methods, filters,
 exact-reference lookup, grouping), `runs.py` (TREC runs + `search_runs`), `api.py` (FastAPI), `frontend/` (React search page),
 40 draft dev queries and a draft rubric in `evaluation/`, and E1 dev runs in `evaluation/runs/working/`. Partly done
-Stage B items are marked 🟡 in TEAM_TODO.md. Dense embedding, hybrid, boost, RAG and labelling are not built yet.
+Stage B items are marked 🟡 in TEAM_TODO.md. (Since built: dense, hybrid, LADR, boost, reranker, model pre-labels. RAG still to do.)
 
 | Figure (2026-11-27 14:30) | Value |
 |---|---|
@@ -52,7 +52,8 @@ Stage B items are marked 🟡 in TEAM_TODO.md. Dense embedding, hybrid, boost, R
    nosplit 0.288. Khmer queries ~0.77-0.82, English ~0.27-0.31: dense/cross-lingual is the gap. Next: **team review is open** (`evaluation/REVIEW.md`):
    the four reviewers fill `evaluation/review/reviewer_1..4.csv` and push to main (4.7, 31% of pairs, includes the 100-pair kappa overlap for 4.8).
    OpenAI labelling (`govkh label`) stays available once the account has credits.
-3. Full `embed` **done 2026-11-29**: 294,606 structure chunks with EmbeddingGemma 2 in 9.3 h (8.8 chunks/s, batch 4 beside another GPU job; `GOVKH_EMBED_BATCH`), 768-dim, 453 MB float16. Pool extended with dense, hybrid and LADR runs (2,526 judged pairs, 712 new Claude pre-labels; no unjudged doc in any top 10). E1 dev nDCG@10: ladr_adaptive 0.678, dense 0.667, hybrid 0.596, bm25_word 0.501 (`evaluation/results/working.dev.md`, `ladr.md`). Hybrid RRF now trails dense (BM25 drags English queries down): tune fusion in 3.9.
+3. Full `embed` **done 2026-11-29**: 294,606 structure chunks with EmbeddingGemma 2 in 9.3 h (8.8 chunks/s, batch 4 beside another GPU job; `GOVKH_EMBED_BATCH`), 768-dim, 453 MB float16. Pool extended with dense, hybrid and LADR runs (2,526 judged pairs, 712 new Claude pre-labels; no unjudged doc in any top 10). E1 dev nDCG@10: ladr_adaptive 0.678, dense 0.667, hybrid 0.596, bm25_word 0.501 (`evaluation/results/working.dev.md`, `ladr.md`). Hybrid RRF trailed dense (BM25 drags English queries down): fixed in 3.9.
+   Stage C retrieval tuned on dev 2026-11-29 (pool re-extended to 2,895 judged pairs, 369 new pre-labels in `labels/working.claude.r3.jsonl`): hybrid 0.665 with language-weighted RRF (`fusion.md`); reranker top 10 / 256 tokens: dense+rerank 0.693 (p = 0.02 vs dense), MRR 0.821, ~1 s extra per query (`rerank.md`); boost neutral, off by default (`boost.md`).
    Model choice (2.9) **done**: EmbeddingGemma 2 (`evaluation/results/model_choice.md`). Tied with BGE-M3 (p > 0.5), chosen for speed (9.2 vs 6.2 chunks/s), smaller vectors (768) and less GPU memory; BGE-M3 has the better Khmer MRR, which the reranker (3.12) should recover. e5 and Qwen3 behind. `dense` and `hybrid` turn on once vectors exist.
 4. Data fixes done 2026-11-28 (`Docs/data_fixes_2026-11-28.md`): 9 cross-site duplicate laws merged and hidden,
    relations rebuilt with number + year identity (amends 1,119 → 56; hand precision 13/15 typed, 14/15 references),
@@ -106,17 +107,18 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       B-tree and pg_trgm in the schema. Vector index: `dense.py` written (exact matrix + hnswlib HNSW m=16, ef_construction=64; pgvector when present),
       **not run yet** — 9
 - [x] Embedding model choice on 40 dev queries: **EmbeddingGemma 2** (tied with BGE-M3, faster, 768-dim; e5 and Qwen3 behind) — 9.1, `evaluation/results/model_choice.md`
-- [~] Tests for `backend/govkh`: 43 pass (query processing 24, enrich rules 15, LADR 4)
+- [~] Tests for `backend/govkh`: 44 pass (query processing 24, enrich rules 15, LADR + weighted RRF 5)
 
 ### Phase 3: Retrieval (Retrieval Engineer, weeks 1-4) — `[~]`
 - [x] Boolean, TF-IDF + cosine, BM25 x3 (no segmentation, word, trigram) through `retrieval.search()` — 10.1
 - [x] Dense search (exhaustive, 294,606 vectors) and hybrid RRF (k=60, top 100 + 100) — 10.3
+- [x] Hybrid fusion tuned (3.9): BM25 weight 0.5 for Khmer queries, 0 for English (`config.HYBRID_LEX_WEIGHT`); dev nDCG@10 0.596 → 0.665 — `evaluation/results/fusion.md`
 - [x] LADR (Lexically-Accelerated Dense Retrieval, SIGIR 2023): `ladr` / `ladr_adaptive` methods, 128-NN chunk graph (95 s build). Adaptive matches exhaustive dense (nDCG@10 0.678 vs 0.667, p = 0.10) scoring 0.56% of vectors — `evaluation/results/ladr.md`
 - [~] Query processing: language detection, same normalisation, exact-reference detection (24 tests), metadata filters;
       filter extraction from query text still to do. Instrument numbers restart yearly: a bare number is only used
       when unambiguous or narrowed by an instrument word — 10.2
-- [ ] Status and recency boost (tuned on dev, frozen before test) — 10.3
-- [ ] Optional cross-encoder rerank of top 50 (droppable) — 10.3
+- [x] Status and recency boost (3.11): built and tuned (k = 3, repealed × 0.7, amended × 0.9, recency +20%); neutral on dev because 89% of documents have unknown status, so off by default, offered as an option — 10.3, `evaluation/results/boost.md`
+- [x] Cross-encoder rerank (3.12): bge-reranker-v2-m3 over the first-stage top 10, 256-token passages (deeper reranking hurt Khmer and current_version queries); dense+rerank 0.693 vs 0.654 (p = 0.02), ~1 s per query on the GTX 1650 (float32 layers, float16 embedding table) — 10.3, `evaluation/results/rerank.md`
 - [ ] RAG: top 5-8 with parent sections, citations, "not found in official sources" refusal, repealed/amended warning — 10.4
 
 ### Phase 4: Evaluation (Evaluation Engineer, weeks 1-5) — `[~]`
@@ -202,6 +204,8 @@ Frontend (from `Project/frontend`): `npm install` once, then `npm run dev` (http
 - Embedding model: **EmbeddingGemma 2** (`google/embeddinggemma-2`, user decision 2026-11-28). Tied with BGE-M3 on the 40 dev
   queries (Recall@20 0.880 both, MRR 0.762 vs 0.789, p > 0.5); chosen for speed, 768-dim vectors and lower GPU memory.
   BGE-M3's stronger Khmer top-1 is to be recovered by the cross-encoder reranker (3.12).
+- Retrieval settings frozen on dev before the test split (2026-11-29): hybrid BM25 weight km 0.5 / en 0; reranker top 10,
+  256 tokens; boost off by default. On the 4 GB GPU run with `GOVKH_EMBED_DEVICE=cpu` so the reranker gets the GPU.
 - Database: Docker cannot be started without sudo, so development uses a user-owned PostgreSQL 18 cluster at
   `Project/.local/pg`, port 5433, user and database `govkh`, trust auth on localhost.
 - pgvector is not installed (building it locally was blocked). `dense.py` uses pgvector when the extension exists and

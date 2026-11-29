@@ -227,15 +227,18 @@ index; extraction-quality report; index-cost table; tests; schema matching the d
 ### Stage C: dense, hybrid, boost
 - [ ] **3.8 Dense search** through `dense.get(strategy).search()`, query embedded with the same model and instruction
       prefix as the chunks. *Done when:* dense returns results for all dev queries; exact and HNSW both selectable.
-- [ ] **3.9 Hybrid RRF** (§10.3): top 100 BM25 + top 100 dense, score = Σ 1/(k + rank), k = 60; choose which BM25 variant
+- [x] **3.9 Hybrid RRF** (§10.3): top 100 BM25 + top 100 dense, score = Σ 1/(k + rank), k = 60; choose which BM25 variant
       feeds the hybrid from E1 dev results. *Done when:* hybrid runs on dev; k is a setting.
+      ✅ 2026-11-29: bm25_word, BM25 weight 0.5 km / 0 en (`evaluation/results/fusion.md`).
 - [ ] **3.10 Metadata filters** (institution, doc type, year, language, status) applied after fusion.
       *Done when:* each filter tested on 3 queries.
-- [ ] **3.11 Status and recency boost:** demote `repealed`, mildly demote `amended`, favour newer `issue_date`.
+- [x] **3.11 Status and recency boost:** demote `repealed`, mildly demote `amended`, favour newer `issue_date`.
       Tune weights on dev current-version queries only, then **freeze** them in config.
       *Done when:* the tuning grid and chosen weights are recorded; config committed before any test run.
-- [ ] **3.12 Reranker (optional):** multilingual cross-encoder (e.g. bge-reranker-v2-m3) on the top 50.
+      ✅ 2026-11-29: grid and weights in `evaluation/results/boost.md`; neutral on dev, off by default.
+- [x] **3.12 Reranker (optional):** multilingual cross-encoder (e.g. bge-reranker-v2-m3) on the top 50.
       *Done when:* latency and dev nDCG with/without are recorded, or the task is marked dropped.
+      ✅ 2026-11-29: top 10 / 256 tokens chosen, dense 0.654 → 0.693, ~1 s per query (`evaluation/results/rerank.md`).
 
 ### Stage D: RAG
 - [ ] **3.13 Context builder:** top 5–8 results expanded to parent sections, each with title, number, date, status, URL;
