@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-29 (hybrid fusion tuned, boost and cross-encoder reranker built and tuned on dev; pool 2,895 judged pairs; results dashboard)
+**Last updated:** 2026-11-29 (hybrid fusion, boost and reranker tuned on dev; results dashboard; 78 test queries drafted; dev error analysis; UI rerank/boost options)
 
 ## 1. Project in five lines
 
@@ -122,20 +122,25 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
 - [ ] RAG: top 5-8 with parent sections, citations, "not found in official sources" refusal, repealed/amended warning — 10.4
 
 ### Phase 4: Evaluation (Evaluation Engineer, weeks 1-5) — `[~]`
-- [~] 100-150 queries (40 dev drafted in `evaluation/queries.jsonl`, rubric draft in `evaluation/rubric.md`;
-      E1 dev runs in `evaluation/runs/working/`), Khmer + English, 9 query types, dev/test split — 12.1
+- [~] 100-150 queries: 118 in `evaluation/queries.jsonl` — 40 dev (D001-D040) and 78 test (T001-T078, drafted by Claude
+      2026-11-29 from randomly sampled seed documents without running any search; 25 seeds have garbled text, noted per
+      query). Team review of the test queries still to do; no test runs until then. Rubric in `evaluation/rubric.md` — 12.1
 - [~] Pooling top 20 per method (done: 2,895 dev pairs incl. dense/hybrid/LADR/reranked runs), model pre-labels (done by Claude), qrels (done); human check + kappa to do, graded 0-3, LLM pre-label + 30% human check, Cohen's kappa, TREC qrels — 12.2
 - [x] Metrics script (`govkh metrics`; latency p50/p95 from search_runs; index cost still to tabulate) with ranx: nDCG@10 (main), Recall@50, MRR, P@5, MAP, latency p50/p95, index cost — 12.3
 - [ ] Experiments E1-E8 and RAG vs no-retrieval on ~30 queries — 12.4, 12.5
-- [~] Report per query type and per language; error analysis — 12.6. Charts done: results dashboard
+- [~] Report per query type and per language; error analysis — 12.6. Dev error analysis done
+      (`evaluation/results/error_analysis.md`: garbled legacy-font PDFs, year/current-version queries, English queries on
+      Khmer documents, look-alike documents; fixes ranked). Test-split analysis after the test runs. Charts done: results dashboard
       https://claude.ai/artifact/KyYuwUcLMcAags69yqvjzK (private until shared from its Share menu; ranking of all runs,
       heatmaps by query type and per query, English vs Khmer, quality vs latency, model choice, LADR, fusion, boost and
       rerank sweeps). Data from `evaluation/viz/export.py` (run from `backend/`, writes `evaluation/viz/*.json`); rerun and
-      re-upload after human labels are imported. Error analysis still to do.
+      re-upload after human labels are imported.
 
 ### Phase 5: Application (Application Engineer, weeks 1-5) — `[~]`
 - [~] FastAPI (`govkh/api.py`): health, methods, search, documents, feedback, admin stats; answer returns 501 — 7
-- [~] React UI (`frontend/`, search page + document panel; see TEAM_TODO 5.x for what is missing): bilingual search, method selector, filters, results with official badge and status warning, document view, RAG citations view, admin counts — 13.1
+- [~] React UI (`frontend/`, search page + document panel; see TEAM_TODO 5.x for what is missing): bilingual search, method selector, filters, results with official badge and status warning, document view, RAG citations view, admin counts — 13.1.
+      2026-11-29: LADR methods listed; "Rerank results" and "Prefer current versions" switches (API `rerank`/`boost`,
+      kept in the URL as `rerank=1` / `current=1`); warm search about 1.2 s, about 2 s with reranking
 - [ ] Docker Compose for app + API + DB; README with run and demo steps — 17.1
 
 ### Phase 6: Integration and delivery (all, week 5) — `[ ]`
