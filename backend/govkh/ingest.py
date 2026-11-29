@@ -49,7 +49,9 @@ def load() -> dict:
                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                ON CONFLICT (source_id) DO UPDATE SET
                    canonical_url=EXCLUDED.canonical_url, alternate_urls=EXCLUDED.alternate_urls,
-                   institution=EXCLUDED.institution, title=EXCLUDED.title, language=EXCLUDED.language,
+                   institution=EXCLUDED.institution, language=EXCLUDED.language,
+                   -- keep a title the language-model pass wrote (enrich --llm); it replaced a generic link text
+                   title=CASE WHEN sources.meta_source->>'title' = 'llm' THEN sources.title ELSE EXCLUDED.title END,
                    collected_at=EXCLUDED.collected_at, checksum=EXCLUDED.checksum, file_type=EXCLUDED.file_type,
                    storage_uri=EXCLUDED.storage_uri, site_id=EXCLUDED.site_id, institution_km=EXCLUDED.institution_km,
                    is_press=EXCLUDED.is_press, needs_ocr=EXCLUDED.needs_ocr, text_uri=EXCLUDED.text_uri,

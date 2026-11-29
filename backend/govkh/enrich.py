@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from collections import Counter, defaultdict
 from datetime import date
 
@@ -179,7 +180,8 @@ def rules(con) -> Counter:
 
 # -- language model for what the rules missed -------------------------------------------
 _PROMPT = """You extract metadata from the first page of a Cambodian government document.
-Return JSON with keys: title (the document's own title in its original language, max 200 chars, "" if unclear),
+Return JSON with keys: title (the document's own title in its original language, max 200 chars, "" if unclear;
+include the subject line - the "ស្តីពី…" / "អំពី…" / "on …" part - not just the type word such as "សេចក្តីសម្រេច"),
 doc_number (official number such as "123 អនក្រ.បក" or "NS/RKM/0196/18", "" if none),
 issue_date (YYYY-MM-DD in the Gregorian calendar, "" if not stated),
 doc_subtype (one of: law, royal_decree, sub_decree, prakas, decision, circular, instruction, order, notification,
@@ -204,17 +206,21 @@ def llm(con, limit: int | None = None) -> Counter:
             or (r["doc_subtype"] in LEGAL_SUBTYPES | {"other"} and (not r["doc_number"] or not r["issue_date"]))][:limit]
 
     def ask(r):
-        try:
-            res = client.chat.completions.create(
-                model=config.LLM_MODEL, temperature=0, response_format={"type": "json_object"},
-                messages=[{"role": "system", "content": _PROMPT},
-                          {"role": "user", "content": f"Link text: {r['title']}\n\nFirst page:\n{r['head']}"}])
-            return r, json.loads(res.choices[0].message.content)
-        except Exception as e:
-            return r, {"error": str(e)[:100]}
+        for attempt in range(5):
+            try:
+                res = client.chat.completions.create(
+                    model=config.LLM_MODEL, temperature=0, response_format={"type": "json_object"},
+                    messages=[{"role": "system", "content": _PROMPT},
+                              {"role": "user", "content": f"Link text: {r['title']}\n\nFirst page:\n{r['head']}"}])
+                return r, json.loads(res.choices[0].message.content)
+            except Exception as e:
+                if "429" in str(e) and attempt < 4:  # rate limit: back off and retry
+                    time.sleep(15 * (attempt + 1))
+                    continue
+                return r, {"error": str(e)[:100]}  # not marked as done, so a later run asks again
 
     stats: Counter = Counter()
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(4) as pool:
         for i, (r, out) in enumerate(pool.map(ask, todo), 1):
             src = dict(r["meta_source"])
             src["llm"] = config.LLM_MODEL
