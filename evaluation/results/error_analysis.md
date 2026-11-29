@@ -1,5 +1,9 @@
 # Error analysis on the dev queries (task 4.6, 2026-11-29)
 
+> **Update:** fixes 1 (re-extract garbled text) and 3 (years and "current") are done and measured in `ocr_time.md`.
+> The garbled count below (1,534) came from a rule that also flagged English press pages; the real numbers were 581
+> legacy-font PDFs and 263 pages with Khmer mojibake.
+
 Scope: the 40 dev queries, the frozen dev runs (`runs/working/`), qrels on 2,895 judged pairs (model pre-labels, no
 human labels imported yet). "Best run" is `ladr_adaptive+rerank` (nDCG@10 0.694). Per-query numbers are in the results
 dashboard (per-query heatmap) and come from `evaluation/viz/per_query.json`.

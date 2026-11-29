@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-29 (retrieval tuned on dev; dashboard; 78 test queries drafted; dev error analysis; Gemini LLM; RAG with citations + answer view; RAG dev pilot 85% vs 40%)
+**Last updated:** 2026-11-29 (retrieval tuned on dev; dashboard; 78 test queries drafted; dev error analysis; Gemini LLM; RAG with citations + answer view; RAG dev pilot 85% vs 40%; re-OCR of legacy-font PDFs + mojibake repair; time-aware ranking)
 
 ## 1. Project in five lines
 
@@ -92,7 +92,10 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       `ocr_confidence` stored — 8.2
 - [ ] Compare Tesseract with Surya or PaddleOCR on a sample — 8.2
 - [x] Parsers (`ingest.parse`): PDF text layer per page (PyMuPDF, pages kept as form feeds), HTML/DOCX from crawler text.
-      PDFs with a broken Khmer text layer (legacy fonts) are detected by `text.khmer_quality` < 0.95 and sent to OCR — 8.2
+      PDFs with a broken Khmer text layer (legacy fonts) are detected by `text.khmer_quality` < 0.95 and sent to OCR — 8.2.
+      2026-11-29: legacy-font PDFs whose text extracts as Latin noise (`text.is_garbled`) are also OCRed (581 PDFs, 6,002
+      pages); Khmer read as PTCP154 mojibake repaired (`text.fix_mojibake`, 263 Phnom Penh Capital pages). 2 garbled
+      documents left — `evaluation/results/ocr_time.md`
 - [~] Tables (`ingest.tables`, pdfplumber -> `assets`): written, not run yet (droppable)
 - [x] Khmer normalisation (`text.normalize`): NFC, ZWSP as a segmentation hint then removed, Khmer digits -> ASCII — 8.3
 - [x] Tokenisation (`text.tokenize`): `nosplit`, `word` (khmer-nltk), `trigram`; English lowercase + Snowball stemming;
@@ -101,13 +104,15 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       contextual header, fixed 512-token baseline with 64 overlap — 8.5
 - [~] Metadata enrichment (`enrich.py`): rules done (GDT catalogue gives number, date and status for 258 documents;
       title and pre-preamble text rules; relations by cited number; status from relations). The language-model pass
-      (`enrich --llm`) is written but has not been run. Rerun on the OCR text 2026-11-27: 17,626 relations (see section 2) — 8.6
+      (`enrich --llm`) is written but has not been run. Rerun on the OCR text 2026-11-27: 17,626 relations (see section 2) — 8.6.
+      2026-11-29: `enrich --llm` running on Gemini for 2,965 file documents (rate-limited, ~4-5 h; resumable, skips
+      documents already done); titles it writes now survive `load`
 - [~] Indexes: BM25 word / trigram / nosplit (bm25s), TF-IDF and Boolean (`lexical.py`) built on the full corpus 2026-11-27;
       `build()` now does one tokeniser mode at a time (peak memory one mode; the all-modes version hit 10 GB + full swap).
       B-tree and pg_trgm in the schema. Vector index: `dense.py` written (exact matrix + hnswlib HNSW m=16, ef_construction=64; pgvector when present),
       **not run yet** — 9
 - [x] Embedding model choice on 40 dev queries: **EmbeddingGemma 2** (tied with BGE-M3, faster, 768-dim; e5 and Qwen3 behind) — 9.1, `evaluation/results/model_choice.md`
-- [~] Tests for `backend/govkh`: 49 pass (query processing 24, enrich rules 15, LADR + weighted RRF 5, RAG 5)
+- [~] Tests for `backend/govkh`: 55 pass (query processing 24, enrich rules 15, LADR + weighted RRF 5, RAG 5, mojibake 3, time 3)
 
 ### Phase 3: Retrieval (Retrieval Engineer, weeks 1-4) — `[~]`
 - [x] Boolean, TF-IDF + cosine, BM25 x3 (no segmentation, word, trigram) through `retrieval.search()` — 10.1
@@ -116,7 +121,9 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
 - [x] LADR (Lexically-Accelerated Dense Retrieval, SIGIR 2023): `ladr` / `ladr_adaptive` methods, 128-NN chunk graph (95 s build). Adaptive matches exhaustive dense (nDCG@10 0.678 vs 0.667, p = 0.10) scoring 0.56% of vectors — `evaluation/results/ladr.md`
 - [~] Query processing: language detection, same normalisation, exact-reference detection (24 tests), metadata filters;
       filter extraction from query text still to do. Instrument numbers restart yearly: a bare number is only used
-      when unambiguous or narrowed by an instrument word — 10.2
+      when unambiguous or narrowed by an instrument word — 10.2. 2026-11-29: years and "current" read from the query
+      (`retrieval.query_time`) reorder the first-stage top 30 within families of look-alike titles, on by default;
+      time queries 0.503 -> 0.577 for ladr_adaptive, 0.525 -> 0.547 with rerank (8 dev queries, n.s.) — `ocr_time.md`
 - [x] Status and recency boost (3.11): built and tuned (k = 3, repealed × 0.7, amended × 0.9, recency +20%); neutral on dev because 89% of documents have unknown status, so off by default, offered as an option — 10.3, `evaluation/results/boost.md`
 - [x] Cross-encoder rerank (3.12): bge-reranker-v2-m3 over the first-stage top 10, 256-token passages (deeper reranking hurt Khmer and current_version queries); dense+rerank 0.693 vs 0.654 (p = 0.02), ~1 s per query on the GTX 1650 (float32 layers, float16 embedding table) — 10.3, `evaluation/results/rerank.md`
 - [x] RAG (3.13-3.16, `backend/govkh/rag.py`, `POST /api/answer`): top 6 of ladr_adaptive+rerank expanded to parent-section
@@ -134,7 +141,9 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       30 dev + 5 unanswerable; RAG 85% vs model alone 40%, 5/5 vs 3/5 refusals; Claude pre-scores in
       `evaluation/rag/dev.scoring.csv` to be checked). Test-split run after the test queries are reviewed:
       `python -m govkh rag-eval --split test --limit 30`
-- [~] Report per query type and per language; error analysis — 12.6. Dev error analysis done
+- [~] Report per query type and per language; error analysis — 12.6. Fixes 1 and 3 done and measured on dev
+      (`evaluation/results/ocr_time.md`: hybrid 0.659 -> 0.683 p = 0.02; ladr_adaptive+rerank 0.689 -> 0.697; 87 round-4
+      Claude pre-labels). Dev error analysis done
       (`evaluation/results/error_analysis.md`: garbled legacy-font PDFs, year/current-version queries, English queries on
       Khmer documents, look-alike documents; fixes ranked). Test-split analysis after the test runs. Charts done: results dashboard
       https://claude.ai/artifact/KyYuwUcLMcAags69yqvjzK (private until shared from its Share menu; ranking of all runs,
