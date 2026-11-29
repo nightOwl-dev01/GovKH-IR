@@ -159,11 +159,12 @@ documents; dedup report; spot-check report; provenance validation result; corpus
       *Done when:* a CER table is in the extraction report, or the task is marked dropped.
 
 ### Stage C: embeddings and vector index
-- [ ] **2.9 Embedding model choice** (§9.1). With the Evaluation Engineer's ~30 dev queries, compare BGE-M3,
+- [x] **2.9 Embedding model choice** (§9.1). With the Evaluation Engineer's ~30 dev queries, compare BGE-M3,
       multilingual-e5-large, Qwen3-Embedding and EmbeddingGemma by Recall@20 on a sample index
       (e.g. 20k chunks that include the dev pool).
       *Done when:* a table of Recall@20, throughput (chunks/s on the GTX 1650) and vector size per model; one model chosen
       and written in PROGRESS.md §6.
+      *Result (2026-11-28):* EmbeddingGemma 2 chosen (tied with BGE-M3 on quality, faster and smaller); see `evaluation/results/model_choice.md`.
 - [ ] **2.10 Plan the embedding run.** Estimate: at about 4 chunks/s, 100k chunks is about 7 hours.
       Embed the `structure` strategy first (needed for E2/E3); embed `fixed` only if time allows (needed for E6).
       Cap the sequence length (e.g. 512 tokens) if needed.

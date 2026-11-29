@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-28 (data fixes: duplicates, relations, document numbers; E1 refreshed)
+**Last updated:** 2026-11-29 (full embed; dense/hybrid/LADR dev runs; pool extended with 712 new pre-labels)
 
 ## 1. Project in five lines
 
@@ -52,8 +52,8 @@ Stage B items are marked 🟡 in TEAM_TODO.md. Dense embedding, hybrid, boost, R
    nosplit 0.288. Khmer queries ~0.77-0.82, English ~0.27-0.31: dense/cross-lingual is the gap. Next: **team review is open** (`evaluation/REVIEW.md`):
    the four reviewers fill `evaluation/review/reviewer_1..4.csv` and push to main (4.7, 31% of pairs, includes the 100-pair kappa overlap for 4.8).
    OpenAI labelling (`govkh label`) stays available once the account has credits.
-3. Embedding plan, then `embed` (Stage C): 294,606 structure chunks is about 20 h with BGE-M3 at 4 chunks/s (section 6).
-   Model choice (2.9) can use the 40 dev queries now. `dense` and `hybrid` are wired in `search()` and turn on once vectors exist.
+3. Full `embed` **done 2026-11-29**: 294,606 structure chunks with EmbeddingGemma 2 in 9.3 h (8.8 chunks/s, batch 4 beside another GPU job; `GOVKH_EMBED_BATCH`), 768-dim, 453 MB float16. Pool extended with dense, hybrid and LADR runs (2,526 judged pairs, 712 new Claude pre-labels; no unjudged doc in any top 10). E1 dev nDCG@10: ladr_adaptive 0.678, dense 0.667, hybrid 0.596, bm25_word 0.501 (`evaluation/results/working.dev.md`, `ladr.md`). Hybrid RRF now trails dense (BM25 drags English queries down): tune fusion in 3.9.
+   Model choice (2.9) **done**: EmbeddingGemma 2 (`evaluation/results/model_choice.md`). Tied with BGE-M3 (p > 0.5), chosen for speed (9.2 vs 6.2 chunks/s), smaller vectors (768) and less GPU memory; BGE-M3 has the better Khmer MRR, which the reranker (3.12) should recover. e5 and Qwen3 behind. `dense` and `hybrid` turn on once vectors exist.
 4. Data fixes done 2026-11-28 (`Docs/data_fixes_2026-11-28.md`): 9 cross-site duplicate laws merged and hidden,
    relations rebuilt with number + year identity (amends 1,119 → 56; hand precision 13/15 typed, 14/15 references),
    184 wrong document numbers removed, 18 number conflicts (39 docs, incl. `1215/015`) flagged for the Data Engineer
@@ -110,7 +110,8 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
 
 ### Phase 3: Retrieval (Retrieval Engineer, weeks 1-4) — `[~]`
 - [x] Boolean, TF-IDF + cosine, BM25 x3 (no segmentation, word, trigram) through `retrieval.search()` — 10.1
-- [~] Dense search, hybrid RRF (k=60, top 100 + 100): wired in `search()`, unavailable until embeddings exist — 10.3
+- [x] Dense search (exhaustive, 294,606 vectors) and hybrid RRF (k=60, top 100 + 100) — 10.3
+- [x] LADR (Lexically-Accelerated Dense Retrieval, SIGIR 2023): `ladr` / `ladr_adaptive` methods, 128-NN chunk graph (95 s build). Adaptive matches exhaustive dense (nDCG@10 0.678 vs 0.667, p = 0.10) scoring 0.56% of vectors — `evaluation/results/ladr.md`
 - [~] Query processing: language detection, same normalisation, exact-reference detection (24 tests), metadata filters;
       filter extraction from query text still to do. Instrument numbers restart yearly: a bare number is only used
       when unambiguous or narrowed by an instrument word — 10.2
@@ -198,6 +199,9 @@ Frontend (from `Project/frontend`): `npm install` once, then `npm run dev` (http
 - OCM press and MoE WordPress APIs are very slow (35-140 s per batch); MRD posts API returns 500, so MRD uses its sitemap.
 - If the corpus falls short: add ODC `library_record` items issued by government bodies, retry NIS/National
   Assembly/MLVT, widen date ranges (proposal 6.3), or ask the lecturer about the counting rule.
+- Embedding model: **EmbeddingGemma 2** (`google/embeddinggemma-2`, user decision 2026-11-28). Tied with BGE-M3 on the 40 dev
+  queries (Recall@20 0.880 both, MRR 0.762 vs 0.789, p > 0.5); chosen for speed, 768-dim vectors and lower GPU memory.
+  BGE-M3's stronger Khmer top-1 is to be recovered by the cross-encoder reranker (3.12).
 - Database: Docker cannot be started without sudo, so development uses a user-owned PostgreSQL 18 cluster at
   `Project/.local/pg`, port 5433, user and database `govkh`, trust auth on localhost.
 - pgvector is not installed (building it locally was blocked). `dense.py` uses pgvector when the extension exists and
