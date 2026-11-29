@@ -107,7 +107,7 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       B-tree and pg_trgm in the schema. Vector index: `dense.py` written (exact matrix + hnswlib HNSW m=16, ef_construction=64; pgvector when present),
       **not run yet** — 9
 - [x] Embedding model choice on 40 dev queries: **EmbeddingGemma 2** (tied with BGE-M3, faster, 768-dim; e5 and Qwen3 behind) — 9.1, `evaluation/results/model_choice.md`
-- [~] Tests for `backend/govkh`: 44 pass (query processing 24, enrich rules 15, LADR + weighted RRF 5)
+- [~] Tests for `backend/govkh`: 49 pass (query processing 24, enrich rules 15, LADR + weighted RRF 5, RAG 5)
 
 ### Phase 3: Retrieval (Retrieval Engineer, weeks 1-4) — `[~]`
 - [x] Boolean, TF-IDF + cosine, BM25 x3 (no segmentation, word, trigram) through `retrieval.search()` — 10.1
@@ -143,7 +143,7 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       re-upload after human labels are imported.
 
 ### Phase 5: Application (Application Engineer, weeks 1-5) — `[~]`
-- [~] FastAPI (`govkh/api.py`): health, methods, search, documents, feedback, admin stats; answer returns 501 — 7
+- [~] FastAPI (`govkh/api.py`): health, methods, search, documents, feedback, admin stats; answer (RAG) — 7
 - [~] React UI (`frontend/`, search page + document panel; see TEAM_TODO 5.x for what is missing): bilingual search, method selector, filters, results with official badge and status warning, document view, RAG citations view, admin counts — 13.1.
       2026-11-29: LADR methods listed; "Rerank results" and "Prefer current versions" switches (API `rerank`/`boost`,
       kept in the URL as `rerank=1` / `current=1`); warm search about 1.2 s, about 2 s with reranking; "Answer · ឆ្លើយ" button shows the cited answer above
