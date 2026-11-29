@@ -37,6 +37,65 @@ def display_clean(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
+# -- mojibake repair -------------------------------------------------------
+# Some Phnom Penh Capital pages store Khmer UTF-8 read as PTCP154 ("бһ‘бҹҶбһ–бҹҗбһҡ" = "ទំព័រ"). The byte 0xA0 came out as
+# a no-break space and was then saved as a plain space, so a space inside a broken run may stand for that byte.
+_MOJIBAKE_RUN = re.compile(r"[^\x00-\x7f]+(?: [^\x00-\x7f]+)* ?")
+
+
+def _utf8_open(b: bytes) -> bool:
+    """True when `b` ends inside a multi-byte UTF-8 character."""
+    for i in range(1, min(4, len(b)) + 1):
+        c = b[-i]
+        if c & 0xC0 == 0x80:
+            continue
+        need = 2 if 0xC0 <= c < 0xE0 else 3 if 0xE0 <= c < 0xF0 else 4 if c >= 0xF0 else 1
+        return need > i
+    return False
+
+
+def _fix_run(m: re.Match) -> str:
+    out = b""
+    for part in m.group(0).split(" "):
+        if out:
+            out += b"\xa0" if _utf8_open(out) else b" "
+        try:
+            out += part.encode("ptcp154")
+        except UnicodeEncodeError:
+            return m.group(0)  # not mojibake
+    # bytes that are not UTF-8 were real characters ("–", "”") or a character cut off by "...": keep them as they were
+    s = out.decode("utf-8", errors="surrogateescape")
+    return re.sub(r"[\udc80-\udcff]+$", "", s) if s.endswith(("\udce1", "\udc9e", "\udc9f", "\udcc2", "\udce2")) else \
+        re.sub(r"[\udc80-\udcff]", lambda c: bytes([ord(c.group(0)) - 0xDC00]).decode("ptcp154"), s)
+
+
+def fix_mojibake(text: str) -> str:
+    """Undo Khmer-as-PTCP154 mojibake; other text is returned unchanged."""
+    if not text or ("бһ" not in text and "бҹ" not in text):
+        return text
+    return _MOJIBAKE_RUN.sub(_fix_run, text)
+
+
+# -- legacy-font text --------------------------------------------------------
+_LATIN_TOK = re.compile(r"[A-Za-z0-9($&'\[\]{}|\\~^`]{3,}")
+
+
+def _odd_token(t: str) -> bool:
+    return bool(re.search(r"[a-z][A-Z]", t)  # capital inside a word: "HErumMQng"
+                or re.search(r"[0-9($&\[\]{}|\\~^`]", t)  # symbols mixed into a word: "iBu3t($nn"
+                or (not re.search(r"[aeiouyAEIOUY]", t) and not t.isupper()))  # no vowel, not an acronym
+
+
+def is_garbled(text: str) -> bool:
+    """Khmer typed in a legacy (pre-Unicode) font extracts as Latin noise. Checked on the first 3,000 characters:
+    more Latin tokens than Khmer letters, and over 30% of the tokens shaped like no real word."""
+    s = text[:3000]
+    toks = [t for t in _LATIN_TOK.findall(s) if re.search(r"[A-Za-z]", t)]
+    if len(toks) < 20 or len(re.findall(r"[ក-៿]", s)) >= len(toks):
+        return False
+    return sum(map(_odd_token, toks)) / len(toks) > 0.3
+
+
 # -- Khmer text quality --------------------------------------------------
 _KM = re.compile(r"[ក-៓ៗៜ៝]")
 # A dependent vowel or sign that does not follow a Khmer letter, or a COENG not followed by a consonant.

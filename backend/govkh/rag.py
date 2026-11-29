@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from . import config, db
 from .llm import client
 from .retrieval import search
-from .text import query_language
+from .text import is_garbled, query_language  # noqa: F401  (is_garbled: legacy-font text)
 
 RAG_METHOD = "ladr_adaptive"   # best dev run with the reranker (evaluation/results/rerank.md)
 RAG_DOCS = 6                   # documents in the context (proposal: 5-8)
@@ -75,18 +75,6 @@ class Answer(BaseModel):
     completion_tokens: int | None = None
     retrieval_ms: float = 0.0
     generation_ms: float = 0.0
-
-
-def is_garbled(text: str) -> bool:
-    """Legacy-font Khmer PDFs extract as Latin noise (evaluation/results/error_analysis.md, cause 1)."""
-    s = text[:3000]
-    km = len(re.findall(r"[ក-៿]", s))
-    latin = re.findall(r"[A-Za-z]{3,}", s)
-    if km >= len(latin) or not latin:
-        return False
-    common = {"the", "and", "of", "to", "in", "for", "on", "with", "shall", "by", "is", "be", "or", "this", "that",
-              "article", "law", "royal", "ministry", "government", "cambodia"}
-    return sum(w.lower() in common for w in latin) / len(latin) < 0.08
 
 
 def _window(parent: str, child: str, width: int) -> str:

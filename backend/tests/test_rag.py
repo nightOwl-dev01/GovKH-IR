@@ -6,7 +6,11 @@ from govkh import rag
 
 
 def test_garbled_legacy_font_text_is_detected():
-    assert rag.is_garbled("iBu3t($nnYMtunlmnis By HErumMQngLNumw'mmStUnQI uno An6igRQlmisLR :nfnfmonnqalmG3ig")
+    assert rag.is_garbled("iBu3t($nnYMtunlmnis By HErumMQngLNumw'mmStUnQI uno An6igRQlmisLR :nfnfmonnqalmG3ig " * 5)
+    assert rag.is_garbled("lixitRbkasBn§kat;Tuk Return for Withholding Tax ¬maRta25fμI maRta26fμI nigmaRta31fμI énc,ab;sþIBIsareBIBn§ " * 3)
+    # English with names and acronyms is not noise
+    assert not rag.is_garbled("Samdech Techo Hun Sen presides over the closing ceremony of the ACMECS and CLMV Summit "
+                              "in Phnom Penh with leaders from Lao PDR, Thailand, Myanmar and Viet Nam " * 2)
     assert not rag.is_garbled("ប្រកាសស្តីពីបែបបទ និងនីតិវិធីនៃការស្នើសុំអត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ")
     assert not rag.is_garbled("Article 2: This law governs the possession and use of weapons in the Kingdom of Cambodia")
 

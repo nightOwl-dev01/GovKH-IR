@@ -13,7 +13,7 @@ from pathlib import Path
 from psycopg.types.json import Jsonb
 
 from . import config, db
-from .text import display_clean, khmer_quality
+from .text import display_clean, fix_mojibake, is_garbled, khmer_quality
 
 QUALITY_MIN = 0.95  # below this a PDF text layer is treated as broken (legacy font) and the file is OCRed
 MAX_PDF_PAGES = 400
@@ -56,7 +56,7 @@ def load() -> dict:
                    landing_url=EXCLUDED.landing_url""",
             [(
                 r["source_id"], r["canonical_url"], Jsonb(r.get("alternate_urls") or []), r["institution"], r["doc_type"],
-                r.get("doc_number") or "", r.get("title") or "", r["language"], _date(r.get("issue_date")),
+                r.get("doc_number") or "", fix_mojibake(r.get("title") or ""), r["language"], _date(r.get("issue_date")),
                 _date(r.get("effective_date")), r.get("status") if r.get("status") in ("in_force", "amended", "repealed") else "unknown",
                 r["collected_at"], r["checksum"], r["file_type"], r.get("reuse_status") or "unclear", r["storage_uri"],
                 r["site_id"], r.get("institution_km") or "", r.get("doc_subtype") or "other", bool(r.get("is_press")),
@@ -173,7 +173,8 @@ def parse_one(src: dict) -> dict:
             q = khmer_quality(text)
             letters = sum(ch.isalnum() for ch in text)
             scanned = letters / max(1, len(pages)) < 50
-            if scanned or (q is not None and q < QUALITY_MIN):
+            # scanned, a broken Khmer text layer, or Khmer typed in a legacy font (extracts as Latin noise): OCR it
+            if scanned or (q is not None and q < QUALITY_MIN) or is_garbled(text):
                 cache = config.OCR_DIR / f"{src['checksum']}.json"
                 if not cache.exists():
                     out["status"] = "pending_ocr"
@@ -192,7 +193,7 @@ def parse_one(src: dict) -> dict:
                 q = khmer_quality(text)
             out["quality"] = q
         elif src["text_uri"]:
-            text = display_clean((config.CRAWL_DATA / src["text_uri"]).read_text(encoding="utf-8", errors="replace"))
+            text = display_clean(fix_mojibake((config.CRAWL_DATA / src["text_uri"]).read_text(encoding="utf-8", errors="replace")))
             out["quality"] = khmer_quality(text)
         else:
             out["status"] = "unsupported"  # legacy .doc/.xls, or an HTML page that is only images
@@ -205,14 +206,25 @@ def parse_one(src: dict) -> dict:
     return out
 
 
+def _recheck(source_id: str) -> bool:
+    """A PDF parsed as 'ok' that is legacy-font noise (or Khmer mojibake) is parsed again."""
+    with db.connect() as con:
+        t = con.execute("SELECT left(extracted_text, 3000) t FROM documents WHERE source_id = %s", (source_id,)).fetchone()["t"]
+    return is_garbled(t) or "бһ" in t
+
+
 def parse(workers: int = 12) -> dict:
     """(Re)parse sources that have no document row, a changed file, or an OCR result that has since arrived."""
     with db.connect() as con:
         todo = con.execute(
             """SELECT s.source_id, s.checksum, s.file_type, s.storage_uri, s.text_uri, d.parse_status
                FROM sources s LEFT JOIN documents d USING (source_id)
-               WHERE d.source_id IS NULL OR d.checksum <> s.checksum OR d.parse_status = 'pending_ocr'"""
+               WHERE d.source_id IS NULL OR d.checksum <> s.checksum OR d.parse_status = 'pending_ocr'
+                  -- parsed before the mojibake repair or the legacy-font check existed
+                  OR (d.parse_status = 'ok' AND d.extracted_text LIKE '%%бһ%%')
+                  OR (d.parse_status = 'ok' AND s.file_type = 'pdf' AND d.extracted_text !~ '[ក-៿]{200}')"""
         ).fetchall()
+    todo = [t for t in todo if t["parse_status"] != "ok" or t["file_type"] != "pdf" or _recheck(t["source_id"])]
     todo = [t for t in todo if t["parse_status"] != "pending_ocr" or (config.OCR_DIR / f"{t['checksum']}.json").exists()]
     counts: dict[str, int] = {}
     with ProcessPoolExecutor(workers) as pool, db.connect() as con:
