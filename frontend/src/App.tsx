@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import * as api from './api'
-import type { DocumentView, MethodInfo, Result, SearchResponse } from './api'
+import type { Answer, DocumentView, MethodInfo, Result, SearchResponse } from './api'
 
 const METHOD_LABELS: Record<string, string> = {
   bm25_word: 'BM25 (word)',
@@ -58,6 +58,9 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [openDoc, setOpenDoc] = useState<string | null>(null)
+  const [ans, setAns] = useState<Answer | null>(null)
+  const [asking, setAsking] = useState(false)
+  const [askError, setAskError] = useState('')
 
   useEffect(() => {
     api.methods().then(setAvailable).catch(() => setAvailable([]))
@@ -84,6 +87,22 @@ export default function App() {
     } finally {
       setLoading(false)
     }
+  }
+
+  // A cited answer from the top documents (POST /api/answer); the search results stay below it.
+  async function ask() {
+    if (!q.trim()) return
+    setAsking(true)
+    setAskError('')
+    setAns(null)
+    try {
+      setAns(await api.answer(q, method, true))
+    } catch (e) {
+      setAskError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setAsking(false)
+    }
+    if (!res || res.query.text !== q) run()
   }
 
   const onSubmit = (e: FormEvent) => {
@@ -119,6 +138,15 @@ export default function App() {
               className="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
             >
               {loading ? 'Searching…' : 'Search'}
+            </button>
+            <button
+              type="button"
+              onClick={ask}
+              disabled={asking || !q.trim()}
+              title="Write an answer from the top official documents, with citations"
+              className="rounded-lg border border-blue-700 bg-white px-5 py-2.5 font-semibold text-blue-800 hover:bg-blue-50 disabled:opacity-50"
+            >
+              {asking ? 'Answering…' : 'Answer · ឆ្លើយ'}
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -170,6 +198,12 @@ export default function App() {
           សេវានេះផ្ដល់ព័ត៌មានព្រមទាំងប្រភពផ្លូវការ មិនមែនជាការប្រឹក្សាផ្លូវច្បាប់ទេ។
         </p>
 
+        {askError && (
+          <div className="mt-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-red-800">Could not get an answer: {askError}</div>
+        )}
+        {asking && <div className="mt-4 rounded border bg-white px-4 py-3 text-slate-600">Reading the top documents and writing an answer…</div>}
+        {ans && <AnswerCard a={ans} onOpen={setOpenDoc} />}
+
         {error && <div className="mt-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-red-800">{error}</div>}
 
         {res && (
@@ -198,6 +232,59 @@ export default function App() {
 
       {openDoc && <DocumentPanel id={openDoc} onClose={() => setOpenDoc(null)} onOpen={setOpenDoc} />}
     </div>
+  )
+}
+
+function AnswerCard({ a, onOpen }: { a: Answer; onOpen: (id: string) => void }) {
+  const byN = new Map(a.context.map((c) => [c.n, c]))
+  // turn "[2]" into a button that opens the cited document
+  const parts = a.answer.split(/(\[\d+\])/g)
+  return (
+    <section className="mt-5 rounded-lg border border-blue-200 bg-white p-4" aria-label="Answer">
+      <h2 className="mb-2 text-sm font-semibold text-blue-900">Answer from official sources · ចម្លើយពីប្រភពផ្លូវការ</h2>
+      {a.refused ? (
+        <p className="rounded bg-slate-100 px-3 py-2 text-slate-700">
+          {a.answer} The documents found do not answer this question; try the search results below or other words.
+        </p>
+      ) : (
+        <p className="whitespace-pre-line leading-relaxed">
+          {parts.map((p, i) => {
+            const m = p.match(/^\[(\d+)\]$/)
+            const c = m ? byN.get(Number(m[1])) : undefined
+            return c ? (
+              <button key={i} type="button" onClick={() => onOpen(c.source_id)} title={c.title}
+                className="mx-0.5 rounded bg-blue-100 px-1 text-xs font-semibold text-blue-800 hover:bg-blue-200">
+                {c.n}
+              </button>
+            ) : (
+              <span key={i}>{p}</span>
+            )
+          })}
+        </p>
+      )}
+      {a.warnings.map((w) => (
+        <p key={w} className="mt-2 rounded bg-amber-50 px-3 py-1.5 text-sm text-amber-900">⚠ {w}</p>
+      ))}
+      {a.citations.length > 0 && (
+        <ol className="mt-3 space-y-1 border-t pt-2 text-sm">
+          {a.citations.map((c) => (
+            <li key={c.n} className="flex items-baseline gap-2">
+              <span className="font-semibold text-blue-800">[{c.n}]</span>
+              <button type="button" onClick={() => onOpen(c.source_id)} className="text-left hover:underline">
+                {c.title}
+              </button>
+              <span className="shrink-0 text-xs text-slate-500">
+                {[c.doc_number, c.issue_date?.slice(0, 4), c.institution].filter(Boolean).join(' · ')}
+              </span>
+              <StatusBadge status={c.status} />
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="mt-3 text-xs text-slate-500">
+        {a.notice} · {a.model} · {Math.round(a.retrieval_ms + a.generation_ms)} ms
+      </p>
+    </section>
   )
 }
 

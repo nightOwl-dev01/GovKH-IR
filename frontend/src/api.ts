@@ -125,3 +125,41 @@ export function sendFeedback(query: string, method: string, source_id: string, r
     body: JSON.stringify({ query, method, source_id, relevant }),
   })
 }
+
+export type Citation = {
+  n: number
+  source_id: string
+  chunk_id: number | null
+  title: string
+  doc_number: string
+  issue_date: string | null
+  status: string
+  institution: string
+  url: string
+}
+
+export type Answer = {
+  query: string
+  language: string
+  answer: string
+  refused: boolean
+  citations: Citation[]
+  context: Citation[]
+  warnings: string[]
+  notice: string
+  mode: string
+  method: string
+  model: string
+  prompt_tokens: number | null
+  completion_tokens: number | null
+  retrieval_ms: number
+  generation_ms: number
+}
+
+export function answer(q: string, method = 'ladr_adaptive', rerank = true): Promise<Answer> {
+  return getJson('/api/answer', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ q, method, rerank }),
+  })
+}
