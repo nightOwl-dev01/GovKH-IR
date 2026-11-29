@@ -105,8 +105,8 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       `build()` now does one tokeniser mode at a time (peak memory one mode; the all-modes version hit 10 GB + full swap).
       B-tree and pg_trgm in the schema. Vector index: `dense.py` written (exact matrix + hnswlib HNSW m=16, ef_construction=64; pgvector when present),
       **not run yet** — 9
-- [ ] Embedding model choice on ~30 dev queries by Recall@20: BGE-M3, multilingual-e5-large, Qwen3-Embedding, EmbeddingGemma — 9.1
-- [~] Tests for `backend/govkh`: 39 pass (query processing 24, enrich rules 15)
+- [x] Embedding model choice on 40 dev queries: **EmbeddingGemma 2** (tied with BGE-M3, faster, 768-dim; e5 and Qwen3 behind) — 9.1, `evaluation/results/model_choice.md`
+- [~] Tests for `backend/govkh`: 43 pass (query processing 24, enrich rules 15, LADR 4)
 
 ### Phase 3: Retrieval (Retrieval Engineer, weeks 1-4) — `[~]`
 - [x] Boolean, TF-IDF + cosine, BM25 x3 (no segmentation, word, trigram) through `retrieval.search()` — 10.1
@@ -122,7 +122,7 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
 ### Phase 4: Evaluation (Evaluation Engineer, weeks 1-5) — `[~]`
 - [~] 100-150 queries (40 dev drafted in `evaluation/queries.jsonl`, rubric draft in `evaluation/rubric.md`;
       E1 dev runs in `evaluation/runs/working/`), Khmer + English, 9 query types, dev/test split — 12.1
-- [~] Pooling top 20 per method (done: 1,818 dev pairs), model pre-labels (done by Claude), qrels (done); human check + kappa to do, graded 0-3, LLM pre-label + 30% human check, Cohen's kappa, TREC qrels — 12.2
+- [~] Pooling top 20 per method (done: 2,526 dev pairs incl. dense/hybrid/LADR), model pre-labels (done by Claude), qrels (done); human check + kappa to do, graded 0-3, LLM pre-label + 30% human check, Cohen's kappa, TREC qrels — 12.2
 - [x] Metrics script (`govkh metrics`; latency p50/p95 from search_runs; index cost still to tabulate) with ranx: nDCG@10 (main), Recall@50, MRR, P@5, MAP, latency p50/p95, index cost — 12.3
 - [ ] Experiments E1-E8 and RAG vs no-retrieval on ~30 queries — 12.4, 12.5
 - [ ] Report per query type and per language; error analysis — 12.6
