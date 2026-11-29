@@ -68,14 +68,17 @@ def run(methods: list[str], strategies: list[str], split: str | None = "dev", k:
     report: dict = {"queries": len(qs), "snapshot": snapshot, "runs": {}}
     for strategy in strategies:
         for method in methods:
-            if method not in METHODS:
+            # suffixes: +rerank (E4), +boost (E5), e.g. hybrid+rerank+boost
+            base = method.split("+")[0]
+            rerank, boost = "+rerank" in method, "+boost" in method
+            if base not in METHODS:
                 raise ValueError(f"unknown method {method!r}")
             name = f"{method}.{strategy}"
             run_id = f"{snapshot}:{name}"
             lines, rows, lat = [], [], []
             try:
                 for q in qs:
-                    r = search(q["text"], method, k=k, strategy=strategy)
+                    r = search(q["text"], base, k=k, strategy=strategy, boost=boost, rerank=rerank)
                     lat.append(r.latency_ms)
                     for res in r.results:
                         lines.append(f"{q['query_id']} Q0 {res.source_id} {res.rank} {k + 1 - res.rank} {name}")

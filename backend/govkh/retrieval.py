@@ -9,7 +9,8 @@ retrieve chunk candidates, apply metadata filters, group by document (at most MA
 and return the top k documents. Exact reference matches are placed first.
 
 `dense` and `hybrid` need embeddings (`python -m govkh embed`); until then they raise MethodUnavailable.
-`boost` (status and recency) and `rerank` are Stage C work and raise MethodUnavailable for now.
+`rerank` reorders the top RERANK_TOP documents with a cross-encoder (rerank.py); `boost` then moves repealed and
+amended documents down and recent ones up (_boost, weights in config).
 """
 from __future__ import annotations
 
@@ -363,6 +364,29 @@ def _candidates(method: str, query: str, strategy: str, n: int, mask):
     raise ValueError(f"unknown method {method!r}; choose from {', '.join(METHODS)}")
 
 
+@lru_cache(maxsize=2)
+def _src_pos(strategy: str) -> dict[str, int]:
+    return {sid: i for i, sid in enumerate(_meta(strategy).source_ids)}
+
+
+def _boost(order: list[str], meta: _Meta, keep_first: int = 0, strategy: str = "structure") -> list[str]:
+    """Status and recency boost (task 3.11): rank score 1/(k + rank) times a status factor and a recency factor.
+    Repealed and amended documents move down, recent ones up. Exact reference matches stay first."""
+    pos = _src_pos(strategy)
+    head, rest = order[:keep_first], order[keep_first:]
+    span = max(config.BOOST_YEAR_TO - config.BOOST_YEAR_FROM, 1)
+
+    def score(item):
+        rank, sid = item
+        i = pos.get(sid)
+        status = meta.status[i] if i is not None else "unknown"
+        year = int(meta.year[i]) if i is not None else 0
+        recency = min(max((year - config.BOOST_YEAR_FROM) / span, 0.0), 1.0) if year else 0.0
+        return (1.0 / (config.BOOST_K + rank)) * config.BOOST_STATUS.get(status, 1.0) * (1 + config.BOOST_RECENCY * recency)
+
+    return head + [sid for _, sid in sorted(enumerate(rest, 1), key=score, reverse=True)]
+
+
 def _excerpt(text: str, query: str, width: int = 280) -> str:
     """A window of the chunk text around the first query term found, else its start."""
     flat = re.sub(r"\s+", " ", text).strip()
@@ -384,10 +408,6 @@ def search(query: str, method: str = "bm25_word", k: int = 10, strategy: str = "
         raise ValueError(f"unknown method {method!r}; choose from {', '.join(METHODS)}")
     if strategy not in STRATEGIES:
         raise ValueError(f"unknown strategy {strategy!r}; choose from {', '.join(STRATEGIES)}")
-    if boost:
-        raise MethodUnavailable("the status and recency boost is tuned in Stage C (task 3.11)")
-    if rerank:
-        raise MethodUnavailable("the reranker is optional Stage C work (task 3.12)")
     f = Filters(**filters) if isinstance(filters, dict) else filters
     k = max(1, min(k, 100))
     meta = _meta(strategy)
@@ -410,8 +430,15 @@ def search(query: str, method: str = "bm25_word", k: int = 10, strategy: str = "
         if len(g) < config.MAX_CHUNKS_PER_DOC:
             g.append((r, s))
     ranked_src = [meta.source_ids[s] for s in groups]
-    order = list(dict.fromkeys(exact + ranked_src))[:k]
     by_src = {meta.source_ids[s]: g for s, g in groups.items()}
+    order = list(dict.fromkeys(exact + ranked_src))
+    if rerank:  # cross-encoder over (query, best chunk) of the top RERANK_TOP documents; exact matches stay first
+        from . import rerank as rr
+        best = {sid: int(meta.chunk_ids[g[0][0]]) for sid, g in by_src.items()}
+        order = rr.rerank(query, order, best, keep_first=len(exact))
+    if boost:
+        order = _boost(order, meta, keep_first=len(exact), strategy=strategy)
+    order = order[:k]
 
     results = _materialise(order, by_src, set(exact), meta, query)
     return SearchResponse(

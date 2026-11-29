@@ -19,6 +19,10 @@ DSN = os.environ.get("GOVKH_DSN", "postgresql://govkh@127.0.0.1:5433/govkh")
 EMBED_MODEL = os.environ.get("GOVKH_EMBED_MODEL", "google/embeddinggemma-2")  # task 2.9, evaluation/results/model_choice.md
 EMBED_BATCH = int(os.environ.get("GOVKH_EMBED_BATCH", "16"))  # lower it when another job shares the 4 GB GPU
 RERANK_MODEL = os.environ.get("GOVKH_RERANK_MODEL", "BAAI/bge-reranker-v2-m3")
+# Devices ("cuda" | "cpu"; empty = GPU when present). On the 4 GB GTX 1650 shared with other jobs, encode queries on
+# the CPU and keep the GPU for the reranker: GOVKH_EMBED_DEVICE=cpu
+EMBED_DEVICE = os.environ.get("GOVKH_EMBED_DEVICE", "")
+RERANK_DEVICE = os.environ.get("GOVKH_RERANK_DEVICE", "")
 LLM_MODEL = os.environ.get("GOVKH_LLM_MODEL", "gpt-4.1-mini")
 
 # Chunking (proposal 8.5)
@@ -38,7 +42,12 @@ RRF_K = 60
 # evaluation/results/fusion.md): BM25 helps Khmer queries a little and hurts English ones.
 HYBRID_LEX_WEIGHT = {"km": 0.5, "en": 0.0, "mixed": 0.5}
 CANDIDATES = 100
-RERANK_TOP = 50
+RERANK_TOP = 10  # rerank only the first-stage top 10, 256-token passages: best and cheapest on dev (evaluation/results/rerank.md)
+# Status and recency boost (task 3.11), applied to the document ranking; tuned on dev, frozen before test.
+BOOST_STATUS = {"in_force": 1.0, "unknown": 1.0, "amended": 0.9, "repealed": 0.7}
+BOOST_RECENCY = 0.2              # up to +20% for the newest documents
+BOOST_K = 3                      # rank score 1/(BOOST_K + rank): steep, so the boost only swaps near neighbours (evaluation/results/boost.md)
+BOOST_YEAR_FROM, BOOST_YEAR_TO = 2000, 2026
 MAX_CHUNKS_PER_DOC = 3
 CONFIG_VERSION = "v1"
 
