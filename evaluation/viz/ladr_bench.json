@@ -1,0 +1,9 @@
+[
+{"config": "Exhaustive dense", "strategy": "Exhaustive", "default": false, "vectors": 294606.0, "time_p50_ms": 54.5, "top10_overlap": 1.0, "rbo": 1.0},
+{"config": "Proactive n=50 k=32", "strategy": "Proactive", "default": false, "vectors": 819.0, "time_p50_ms": 17.4, "top10_overlap": 0.7, "rbo": 0.557},
+{"config": "Proactive n=100 k=64", "strategy": "Proactive", "default": false, "vectors": 2752.0, "time_p50_ms": 45.0, "top10_overlap": 0.762, "rbo": 0.686},
+{"config": "Proactive n=200 k=128", "strategy": "Proactive", "default": false, "vectors": 8788.0, "time_p50_ms": 94.9, "top10_overlap": 0.83, "rbo": 0.796},
+{"config": "Adaptive n=100 k=64 c=10", "strategy": "Adaptive", "default": false, "vectors": 518.0, "time_p50_ms": 23.5, "top10_overlap": 0.873, "rbo": 0.748},
+{"config": "Adaptive n=100 k=64 c=20", "strategy": "Adaptive", "default": false, "vectors": 870.0, "time_p50_ms": 24.6, "top10_overlap": 0.905, "rbo": 0.801},
+{"config": "Adaptive n=200 k=128 c=20 (default)", "strategy": "Adaptive", "default": true, "vectors": 1642.0, "time_p50_ms": 25.4, "top10_overlap": 0.958, "rbo": 0.89}
+]

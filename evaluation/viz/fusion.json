@@ -1,0 +1,12 @@
+[
+{"variant": "bm25_word alone", "chosen": false, "all": 0.499, "en": 0.259, "km": 0.716},
+{"variant": "dense alone", "chosen": false, "all": 0.655, "en": 0.553, "km": 0.746},
+{"variant": "ladr_adaptive alone", "chosen": false, "all": 0.663, "en": 0.56, "km": 0.756},
+{"variant": "RRF dense, w = 1 (old hybrid)", "chosen": false, "all": 0.59, "en": 0.396, "km": 0.766},
+{"variant": "RRF dense, w = 0.5", "chosen": false, "all": 0.648, "en": 0.506, "km": 0.776},
+{"variant": "RRF dense, w = 0.2", "chosen": false, "all": 0.658, "en": 0.535, "km": 0.769},
+{"variant": "RRF dense, w = 0.1", "chosen": false, "all": 0.67, "en": 0.556, "km": 0.774},
+{"variant": "RRF dense, w = 0.5 km / 0 en (chosen)", "chosen": true, "all": 0.67, "en": 0.553, "km": 0.776},
+{"variant": "RRF ladr_adaptive, w = 0.1", "chosen": false, "all": 0.678, "en": 0.564, "km": 0.781},
+{"variant": "RRF ladr_adaptive, w = 0.5 km / 0 en", "chosen": false, "all": 0.68, "en": 0.56, "km": 0.789}
+]

@@ -1,0 +1,7 @@
+[
+{"model": "bm25_word", "reference": true, "recall20": 0.604, "recall100": 0.758, "mrr": 0.624, "recall20_km": 0.79, "recall20_en": 0.399, "mrr_km": 0.884, "mrr_en": 0.336, "chunks_per_s": null, "query_ms": null, "dim": null},
+{"model": "BAAI/bge-m3", "reference": false, "recall20": 0.88, "recall100": 0.944, "mrr": 0.789, "recall20_km": 0.894, "recall20_en": 0.864, "mrr_km": 0.958, "mrr_en": 0.601, "chunks_per_s": 6.15, "query_ms": 365.8, "dim": 1024.0},
+{"model": "intfloat/multilingual-e5-large", "reference": false, "recall20": 0.83, "recall100": 0.955, "mrr": 0.628, "recall20_km": 0.826, "recall20_en": 0.833, "mrr_km": 0.723, "mrr_en": 0.523, "chunks_per_s": 6.31, "query_ms": 204.4, "dim": 1024.0},
+{"model": "Qwen/Qwen3-Embedding-0.6B", "reference": false, "recall20": 0.67, "recall100": 0.882, "mrr": 0.662, "recall20_km": 0.816, "recall20_en": 0.509, "mrr_km": 0.849, "mrr_en": 0.456, "chunks_per_s": 2.81, "query_ms": 265.6, "dim": 1024.0},
+{"model": "google/embeddinggemma-2", "reference": false, "recall20": 0.88, "recall100": 0.979, "mrr": 0.762, "recall20_km": 0.919, "recall20_en": 0.838, "mrr_km": 0.879, "mrr_en": 0.632, "chunks_per_s": 9.22, "query_ms": 10.3, "dim": 768.0}
+]
