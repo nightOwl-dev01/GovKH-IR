@@ -3,7 +3,7 @@
     ../.venv/bin/uvicorn govkh.api:app --port 8000          # docs at http://127.0.0.1:8000/docs
 
 Endpoints: /api/health, /api/methods, /api/search, /api/documents/{source_id}, /api/feedback, /api/admin/stats,
-/api/answer (501 until the RAG layer exists, task 3.15).
+/api/answer (cited answers, rag.py).
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import config, db, retrieval
 from .retrieval import Filters, MethodUnavailable, SearchResponse
@@ -160,6 +160,25 @@ def admin_stats() -> dict:
     return stats.corpus()
 
 
+class AnswerRequest(BaseModel):
+    q: str = Field(..., min_length=1, max_length=500)
+    method: str = "ladr_adaptive"
+    rerank: bool = True
+    k: int = Field(6, ge=1, le=8)
+
+
 @app.post("/api/answer")
-def answer() -> dict:
-    raise HTTPException(501, "the RAG answer layer is Stage D work (tasks 3.13-3.15)")
+def answer(req: AnswerRequest):
+    """A cited answer from the top documents (rag.py). 503 when the method or the language model is unavailable,
+    502 when the language model fails."""
+    from . import rag
+    try:
+        return rag.answer(req.q, req.method, req.k, req.rerank)
+    except MethodUnavailable as e:
+        raise HTTPException(503, str(e))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except RuntimeError as e:  # no language-model key configured
+        raise HTTPException(503, str(e))
+    except Exception as e:  # noqa: BLE001 - the language model's API failed
+        raise HTTPException(502, f"the language model did not answer: {type(e).__name__}: {str(e)[:200]}")

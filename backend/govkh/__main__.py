@@ -10,7 +10,7 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="govkh")
     p.add_argument("step", choices=["initdb", "load", "parse", "ocr", "tables", "enrich", "chunk", "index", "embed", "all",
                                     "stats", "queries", "run", "pool", "label", "qrels", "metrics", "review-sheets", "review-import",
-                                    "agreement"])
+                                    "agreement", "rag-eval"])
     p.add_argument("--workers", type=int, default=12)
     p.add_argument("--limit", type=int)
     p.add_argument("--llm", action="store_true", help="enrich: let the language model fill what the rules missed")
@@ -75,6 +75,9 @@ def main() -> None:
             if not (a.file and a.assessor):
                 raise SystemExit("review-import needs --file and --assessor")
             out = evaluate.import_review(a.file, a.assessor)
+        elif step == "rag-eval":
+            from . import rag
+            out = rag.evaluate(a.split, a.limit or 30)
         elif step == "agreement":
             from . import evaluate
             out = evaluate.agreement()
