@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-29 (hybrid fusion tuned, boost and cross-encoder reranker built and tuned on dev; pool 2,895 judged pairs)
+**Last updated:** 2026-11-29 (hybrid fusion tuned, boost and cross-encoder reranker built and tuned on dev; pool 2,895 judged pairs; results dashboard)
 
 ## 1. Project in five lines
 
@@ -124,10 +124,14 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
 ### Phase 4: Evaluation (Evaluation Engineer, weeks 1-5) — `[~]`
 - [~] 100-150 queries (40 dev drafted in `evaluation/queries.jsonl`, rubric draft in `evaluation/rubric.md`;
       E1 dev runs in `evaluation/runs/working/`), Khmer + English, 9 query types, dev/test split — 12.1
-- [~] Pooling top 20 per method (done: 2,526 dev pairs incl. dense/hybrid/LADR), model pre-labels (done by Claude), qrels (done); human check + kappa to do, graded 0-3, LLM pre-label + 30% human check, Cohen's kappa, TREC qrels — 12.2
+- [~] Pooling top 20 per method (done: 2,895 dev pairs incl. dense/hybrid/LADR/reranked runs), model pre-labels (done by Claude), qrels (done); human check + kappa to do, graded 0-3, LLM pre-label + 30% human check, Cohen's kappa, TREC qrels — 12.2
 - [x] Metrics script (`govkh metrics`; latency p50/p95 from search_runs; index cost still to tabulate) with ranx: nDCG@10 (main), Recall@50, MRR, P@5, MAP, latency p50/p95, index cost — 12.3
 - [ ] Experiments E1-E8 and RAG vs no-retrieval on ~30 queries — 12.4, 12.5
-- [ ] Report per query type and per language; error analysis — 12.6
+- [~] Report per query type and per language; error analysis — 12.6. Charts done: results dashboard
+      https://claude.ai/artifact/KyYuwUcLMcAags69yqvjzK (private until shared from its Share menu; ranking of all runs,
+      heatmaps by query type and per query, English vs Khmer, quality vs latency, model choice, LADR, fusion, boost and
+      rerank sweeps). Data from `evaluation/viz/export.py` (run from `backend/`, writes `evaluation/viz/*.json`); rerun and
+      re-upload after human labels are imported. Error analysis still to do.
 
 ### Phase 5: Application (Application Engineer, weeks 1-5) — `[~]`
 - [~] FastAPI (`govkh/api.py`): health, methods, search, documents, feedback, admin stats; answer returns 501 — 7
@@ -175,6 +179,7 @@ $P -m govkh enrich [--llm]; $P -m govkh chunk; $P -m govkh index; $P -m govkh em
 $P -m govkh stats                                          # corpus, chunk, index and query counts
 $P -m govkh queries; $P -m govkh run --strategy structure --split dev   # evaluation runs (TREC + search_runs)
 $P -m govkh pool; $P -m govkh label; $P -m govkh qrels; $P -m govkh metrics   # pools -> model labels -> qrels -> tables
+$P ../evaluation/viz/export.py                                                # metrics -> evaluation/viz/*.json for the dashboard
 $P -m govkh.model_choice                                   # embedding model comparison -> evaluation/results/model_choice.md
 ../.venv/bin/uvicorn govkh.api:app --port 8000             # API, docs at http://127.0.0.1:8000/docs
 ../.venv/bin/python -m pytest                              # backend tests
