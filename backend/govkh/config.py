@@ -34,6 +34,9 @@ OCR_MAX_PAGES = 40  # pages OCRed per scanned document; the rest is recorded as 
 
 # Ranking (proposal 10.3)
 RRF_K = 60
+# BM25 weight in hybrid RRF per query language (dense weight 1). Tuned on the 40 dev queries (task 3.9,
+# evaluation/results/fusion.md): BM25 helps Khmer queries a little and hurts English ones.
+HYBRID_LEX_WEIGHT = {"km": 0.5, "en": 0.0, "mixed": 0.5}
 CANDIDATES = 100
 RERANK_TOP = 50
 MAX_CHUNKS_PER_DOC = 3

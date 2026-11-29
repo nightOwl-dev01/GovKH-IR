@@ -42,3 +42,10 @@ def test_mask_drops_filtered_chunks(toy):
 def test_rbo():
     assert ladr.rbo([1, 2, 3], [1, 2, 3]) == pytest.approx(1.0)
     assert ladr.rbo([1, 2, 3], [4, 5, 6]) == 0.0
+
+
+def test_weighted_rrf_lets_the_heavier_list_win():
+    from govkh.retrieval import rrf
+    lex, den = np.array([1, 2]), np.array([2, 1])
+    assert rrf(lex, den)[0].tolist() in ([1, 2], [2, 1])          # equal weights: a tie
+    assert rrf(lex, den, weights=(0.5, 1.0))[0].tolist() == [2, 1]  # dense counts more

@@ -336,12 +336,12 @@ def _ladr(query: str, strategy: str, n: int, mask, adaptive: bool):
     return rows[ok], np.asarray(scores, dtype=np.float32)[ok]
 
 
-def rrf(*ranked: np.ndarray, k: int = config.RRF_K) -> tuple[np.ndarray, np.ndarray]:
-    """Reciprocal Rank Fusion: each row scores sum(1 / (k + rank)) over the lists it appears in (rank from 1)."""
+def rrf(*ranked: np.ndarray, k: int = config.RRF_K, weights: tuple[float, ...] | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """(Weighted) Reciprocal Rank Fusion: each row scores sum(w / (k + rank)) over the lists it appears in (rank from 1)."""
     acc: dict[int, float] = {}
-    for rows in ranked:
+    for rows, w in zip(ranked, weights or (1.0,) * len(ranked)):
         for rank, r in enumerate(rows, 1):
-            acc[int(r)] = acc.get(int(r), 0.0) + 1.0 / (k + rank)
+            acc[int(r)] = acc.get(int(r), 0.0) + w / (k + rank)
     order = sorted(acc, key=acc.get, reverse=True)
     return np.asarray(order, dtype=np.int64), np.asarray([acc[r] for r in order], dtype=np.float32)
 
@@ -352,9 +352,12 @@ def _candidates(method: str, query: str, strategy: str, n: int, mask):
     if method == "dense":
         return _dense(query, strategy, n, mask)
     if method == "hybrid":
-        lex, _ = _lexical(HYBRID_LEXICAL, query, strategy, config.CANDIDATES, mask)
         den, _ = _dense(query, strategy, config.CANDIDATES, mask)
-        return rrf(lex, den)
+        w = config.HYBRID_LEX_WEIGHT.get(query_language(query), 1.0)
+        if w <= 0:  # English queries: BM25 over a mostly Khmer corpus only adds noise (E1 dev)
+            return rrf(den)
+        lex, _ = _lexical(HYBRID_LEXICAL, query, strategy, config.CANDIDATES, mask)
+        return rrf(lex, den, weights=(w, 1.0))
     if method in ("ladr", "ladr_adaptive"):
         return _ladr(query, strategy, n, mask, adaptive=method == "ladr_adaptive")
     raise ValueError(f"unknown method {method!r}; choose from {', '.join(METHODS)}")
