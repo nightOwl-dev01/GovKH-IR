@@ -10,6 +10,8 @@ const METHOD_LABELS: Record<string, string> = {
   boolean: 'Boolean',
   dense: 'Dense',
   hybrid: 'Hybrid (RRF)',
+  ladr: 'LADR (proactive)',
+  ladr_adaptive: 'LADR (adaptive)',
 }
 
 const DOC_TYPES: [string, string][] = [
@@ -36,6 +38,8 @@ function readUrl() {
     strategy: p.get('strategy') ?? 'structure',
     includePress: p.get('press') !== '0',
     docType: p.get('type') ?? '',
+    rerank: p.get('rerank') === '1',
+    boost: p.get('current') === '1',
   }
 }
 
@@ -46,6 +50,9 @@ export default function App() {
   const [strategy, setStrategy] = useState(initial.strategy)
   const [includePress, setIncludePress] = useState(initial.includePress)
   const [docType, setDocType] = useState(initial.docType)
+  const [rerank, setRerank] = useState(initial.rerank)
+  const [boost, setBoost] = useState(initial.boost)
+  const [shown, setShown] = useState({ rerank: false, boost: false }) // options used for the results on screen
   const [available, setAvailable] = useState<MethodInfo[]>([])
   const [res, setRes] = useState<SearchResponse | null>(null)
   const [loading, setLoading] = useState(false)
@@ -58,16 +65,19 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  async function run(p = { q, method, strategy, includePress, docType }) {
+  async function run(p = { q, method, strategy, includePress, docType, rerank, boost }) {
     if (!p.q.trim()) return
     setLoading(true)
     setError('')
     const url = new URLSearchParams({ q: p.q, method: p.method, strategy: p.strategy })
     if (!p.includePress) url.set('press', '0')
     if (p.docType) url.set('type', p.docType)
+    if (p.rerank) url.set('rerank', '1')
+    if (p.boost) url.set('current', '1')
     window.history.replaceState(null, '', `?${url}`)
     try {
       setRes(await api.search({ ...p, docType: p.docType || undefined }))
+      setShown({ rerank: p.rerank, boost: p.boost })
     } catch (e) {
       setRes(null)
       setError(e instanceof Error ? e.message : String(e))
@@ -144,6 +154,14 @@ export default function App() {
               <input type="checkbox" checked={includePress} onChange={(e) => setIncludePress(e.target.checked)} />
               Include press releases
             </label>
+            <label className="flex items-center gap-1.5" title="A cross-encoder rereads the top 10 results and reorders them. Best quality on our tests; adds about a second.">
+              <input type="checkbox" checked={rerank} onChange={(e) => setRerank(e.target.checked)} />
+              Rerank results (slower)
+            </label>
+            <label className="flex items-center gap-1.5" title="Moves repealed and amended documents down and recent ones up. Most documents have no known status, so the effect is small.">
+              <input type="checkbox" checked={boost} onChange={(e) => setBoost(e.target.checked)} />
+              Prefer current versions
+            </label>
           </div>
         </form>
 
@@ -159,6 +177,8 @@ export default function App() {
             <p className="mb-3 text-sm text-slate-600">
               {res.results.length} documents · {METHOD_LABELS[res.method] ?? res.method} · {res.strategy} ·{' '}
               query language {res.query.language}
+              {shown.rerank && <> · reranked</>}
+              {shown.boost && <> · current versions preferred</>}
               {res.query.references.length > 0 && <> · reference {res.query.references.join(', ')}</>} · {res.latency_ms} ms
             </p>
             {res.results.length === 0 && (

@@ -83,6 +83,8 @@ export type SearchParams = {
   k?: number
   includePress: boolean
   docType?: string
+  rerank?: boolean // cross-encoder over the top 10 (about 1 s more)
+  boost?: boolean // prefer current versions: repealed/amended down, recent up
 }
 
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -108,6 +110,8 @@ export function search(p: SearchParams): Promise<SearchResponse> {
     include_press: String(p.includePress),
   })
   if (p.docType) qs.append('doc_type', p.docType)
+  if (p.rerank) qs.append('rerank', 'true')
+  if (p.boost) qs.append('boost', 'true')
   return getJson(`/api/search?${qs}`)
 }
 
