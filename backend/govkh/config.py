@@ -16,7 +16,8 @@ EVAL_DIR = PROJECT / "evaluation"
 DSN = os.environ.get("GOVKH_DSN", "postgresql://govkh@127.0.0.1:5433/govkh")
 
 # Embedding model used for the whole index (proposal 9.1). Chosen by `python -m govkh.model_choice`.
-EMBED_MODEL = os.environ.get("GOVKH_EMBED_MODEL", "BAAI/bge-m3")
+EMBED_MODEL = os.environ.get("GOVKH_EMBED_MODEL", "google/embeddinggemma-2")  # task 2.9, evaluation/results/model_choice.md
+EMBED_BATCH = int(os.environ.get("GOVKH_EMBED_BATCH", "16"))  # lower it when another job shares the 4 GB GPU
 RERANK_MODEL = os.environ.get("GOVKH_RERANK_MODEL", "BAAI/bge-reranker-v2-m3")
 LLM_MODEL = os.environ.get("GOVKH_LLM_MODEL", "gpt-4.1-mini")
 

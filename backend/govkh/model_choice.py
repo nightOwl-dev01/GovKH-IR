@@ -22,7 +22,7 @@ import numpy as np
 from . import config, db
 from .runs import read_queries
 
-MODELS = ["BAAI/bge-m3", "intfloat/multilingual-e5-large", "Qwen/Qwen3-Embedding-0.6B", "google/embeddinggemma-300m"]
+MODELS = ["BAAI/bge-m3", "intfloat/multilingual-e5-large", "Qwen/Qwen3-Embedding-0.6B", "google/embeddinggemma-2"]
 OUT = config.DATA / "model_choice"
 
 

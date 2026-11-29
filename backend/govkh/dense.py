@@ -21,7 +21,7 @@ PROMPTS = {
     "BAAI/bge-m3": ({}, {}),
     "intfloat/multilingual-e5-large": ({"prompt": "query: "}, {"prompt": "passage: "}),
     "Qwen/Qwen3-Embedding-0.6B": ({"prompt_name": "query"}, {}),
-    "google/embeddinggemma-2": ({"prompt_name": "query"}, {"prompt_name": "document"}),
+    "google/embeddinggemma-2": ({"prompt": "task: search result | query: "}, {"prompt": "title: none | text: "}),
     "google/embeddinggemma-300m": ({"prompt_name": "query"}, {"prompt_name": "document"}),
 }
 MAX_TOKENS = 512
@@ -87,7 +87,7 @@ def build(strategies=("structure", "fixed"), name: str = config.EMBED_MODEL, bat
         t0 = time.time()
         for i in range(0, len(todo), batch_docs):
             part = todo[i:i + batch_docs]
-            v = encode([r["body"] for r in part], name).astype(np.float16)
+            v = encode([r["body"] for r in part], name, batch_size=config.EMBED_BATCH).astype(np.float16)
             have = v if have is None else np.concatenate([have, v])
             have_ids = np.concatenate([have_ids, np.asarray([r["chunk_id"] for r in part], dtype=np.int64)])
             order = np.argsort(have_ids)
