@@ -1,0 +1,380 @@
+query_id,mode,language,query,answer,refused,cited,correct (0-2),citations_support (yes/partial/no/na),refusal_correct (yes/no/na),notes
+D001,no_retrieval,km,នីតិវិធីស្នើសុំអត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ,"នីតិវិធីស្នើសុំអត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ (គំរូថ្មី) មានដូចខាងក្រោម៖
+
+១. **ទីកន្លែងស្នើសុំ៖** ស្នងការដ្ឋាននគរបាលរាជធានី-ខេត្ត, អធិការដ្ឋាននគរបាលក្រុង-ស្រុក-ខណ្ឌ ឬប៉ុស្តិ៍នគរបាលរដ្ឋបាលឃុំ-សង្កាត់។
+២. **ឯកសារចាំបាច់៖**
+   - សេចក្តីចម្លងសំបុត្រកំណើត ឬសេចក្តីចម្លងសំបុត្របញ្ជាក់កំណើត។
+   - សៀវភៅគ្រួសារ ឬសៀវភៅស្នាក់នៅ (ច្បាប់ដើម)។
+   - វត្តមានផ្ទាល់ខ្លួនរបស់អ្នកស្នើសុំ (ដើម្បីថតរូប និងផ្តិតមេដៃ)។
+៣. **នីតិវិធី៖**
+   - បំពេញពាក្យស្នើសុំតាមទម្រង់ដែលកំណត់ដោយមន្ត្រីជំនាញ។
+   - ផ្ទៀងផ្ទាត់ឯកសារ និងផ្តល់ទិន្នន័យជីវមាត្រ (រូបថត និងស្នាមម្រាមដៃ)។
+   - រង់ចាំការជូនដំណឹងដើម្បីមកទទួលអត្តសញ្ញាណប័ណ្ណនៅពេលរួចរាល់។
+
+សម្រាប់ករណីបាត់ ឬខូចខាត ត្រូវមានពាក្យបណ្តឹងបាត់បង់ដែលបញ្ជាក់ដោយប៉ុស្តិ៍នគរបាលរដ្ឋបាល។",False,,1,na,na,pre-score claude-opus-5-5; plausible but unsourced; mixes old and new rules
+D001,rag,km,នីតិវិធីស្នើសុំអត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ,"សម្រាប់ប្រជាពលរដ្ឋខ្មែរដែលអត្តសញ្ញាណប័ណ្ណអស់សុពលភាព ឬនៅសល់សុពលភាពតិចជាង ១៨០ ថ្ងៃ នីតិវិធីស្នើសុំមានដូចខាងក្រោម៖
+
+១. បំពេញសលាកបត្រស្នើសុំផ្តល់អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ [1]។
+២. ភ្ជាប់ឯកសារចាំបាច់៖ អត្តសញ្ញាណប័ណ្ណចាស់ដែលអស់សុពលភាព និងឯកសារសម្គាល់ការស្នាក់នៅ (សៀវភៅស្នាក់នៅ ឬសៀវភៅគ្រួសារដែលមានបញ្ជាក់នីត្យានុកូលកម្ម ឬលិខិតបញ្ជាក់ទីលំនៅ ក្នុងករណីផ្លាស់ប្តូរទីលំនៅ) [1]។
+៣. ដាក់ពាក្យស្នើសុំទៅមន្ត្រីចុះបញ្ជី ដើម្បីធ្វើការផ្ទៀងផ្ទាត់ឯកសារ សម្ភាសន៍ ផ្តិតមេដៃ ថតរូបឌីជីថល និងចុះហត្ថលេខាអេឡិចត្រូនិក [1]។
+៤. មន្ត្រីនឹងបញ្ចូលទិន្នន័យទៅក្នុងប្រព័ន្ធ និងចេញបង្កាន់ដៃទទួលអត្តសញ្ញាណប័ណ្ណជូនអ្នកដាក់ពាក្យ [1]។",False,[1] ប្រកាសលេខ ៤២២១ ស្តីពី បែបបទ និងនីតិវិធី នៃការស្នើសុំចុះបញ្ជី ការផ្តល់ ការកែតម្រូ,2,yes,na,pre-score claude-opus-5-5
+D002,no_retrieval,en,How do I apply for a Khmer national identity card?,"To apply for a Khmer national identity card, you must follow these steps:
+
+1. **Eligibility:** You must be a Cambodian citizen aged 15 or older.
+2. **Location:** Visit the local commune office (Sangkat/Commune) where you are registered in the residential database.
+3. **Required Documents:** Bring your birth certificate, family book (or residence book), and any previous ID card (if applicable).
+4. **Process:** Provide your fingerprints and have your photo taken at the commune office or the designated identification police station.
+5. **Fee:** The initial application for a national ID card is free of charge.
+
+For specific updates or to check your status, you can visit the official website of the General Department of Identification (GDI) at [gdi.gov.kh](https://gdi.gov.kh).",False,,1,na,na,"pre-score claude-opus-5-5; generic, unsourced"
+D002,rag,en,How do I apply for a Khmer national identity card?,"To apply for a Khmer national identity card, you must appear in person before the police officials at the permanent station of your district/khan police inspectorate or at a mobile station in your commune/sangkat [3].
+
+You must provide the following documents:
+*   A birth certificate confirming Khmer nationality or your old identity card (for duplicate card requests) [3].
+*   A royal decree on granting Khmer nationality, a final court judgment confirming your parents are Khmer, or other official evidence of Khmer nationality [3].
+*   Your family book or residence book [3].
+
+During the process, you will be required to provide biometric fingerprints, have your photo taken, provide an electronic signature, and pay the fee as determined by the Ministry of Interior and the Ministry of Economy and Finance [3]. You will receive a payment receipt to present when collecting your card [3].",False,[3] ប្រកាសលេខ ៦៣៧៥ ប្រក ចុះថ្ងៃទី២៩ ខែកក្កដា ឆ្នាំ២០១៥ របស់ក្រសួងមហាផ្ទៃស្តីពី នីតិវ,1,yes,na,pre-score claude-opus-5-5; right steps but from the 2015 prakas (amended); the 2025 prakas 4221 is newer; warning shown
+D003,no_retrieval,km,នីតិវិធីប្រតិវេទន៍គយសម្រាប់នាំចូលទំនិញ,"នីតិវិធីប្រតិវេទន៍គយសម្រាប់ការនាំចូលទំនិញនៅកម្ពុជាមានជំហានសំខាន់ៗដូចខាងក្រោម៖
+
+១. **ការចុះបញ្ជី៖** ម្ចាស់ទំនិញ ឬភ្នាក់ងារបញ្ជូនទំនិញត្រូវចុះបញ្ជីជាមួយអគ្គនាយកដ្ឋានគយ និងរដ្ឋាករកម្ពុជា (GDCE) ដើម្បីទទួលបានលេខកូដសម្គាល់អ្នកនាំចូល។
+២. **ការដាក់ពាក្យសុំ៖** បំពេញទម្រង់បែបបទប្រតិវេទន៍គយ (Customs Declaration) តាមប្រព័ន្ធស្វ័យប្រវត្តិកម្ម ASYCUDA World។
+៣. **ឯកសារភ្ជាប់៖** ភ្ជាប់ឯកសារចាំបាច់រួមមាន៖ វិក្កយបត្រ (Invoice), បញ្ជីវេចខ្ចប់ (Packing List), វិក្កយបត្រដឹកជញ្ជូន (Bill of Lading/Airway Bill), និងវិញ្ញាបនបត្រដើមកំណើតទំនិញ (បើមាន)។
+៤. **ការវាយតម្លៃ និងបង់ពន្ធ៖** មន្ត្រីគយនឹងត្រួតពិនិត្យឯកសារ និងកំណត់ពន្ធអាករ។ បន្ទាប់ពីការវាយតម្លៃ អ្នកនាំចូលត្រូវបង់ពន្ធតាមរយៈធនាគារដៃគូ។
+៥. **ការត្រួតពិនិត្យ និងការដកទំនិញ៖** ផ្អែកលើការវិភាគហានិភ័យ ទំនិញអាចត្រូវបានត្រួតពិនិត្យដោយផ្ទាល់ ឬអនុញ្ញាតឱ្យដកចេញភ្លាមៗ។",False,,1,na,na,"pre-score claude-opus-5-5; generic, unsourced"
+D003,rag,km,នីតិវិធីប្រតិវេទន៍គយសម្រាប់នាំចូលទំនិញ,"នីតិវិធីប្រតិវេទន៍គយសម្រាប់ការនាំចូលទំនិញមានដូចខាងក្រោម៖
+
+**១. ការនាំចូលទំនិញតាមរូបភាពតូច (តម្លៃគិតពន្ធសមមូល ៣០០ ដុល្លារចុះ)៖**
+*   បុគ្គលទូទៅអាចបំពេញបែបបទដោយខ្លួនឯង ដោយបំពេញប្រតិវេទន៍គយសង្ខេប តម្កល់ច្បាប់ចម្លងអត្តសញ្ញាណប័ណ្ណ និងផ្តិតមេដៃ/ចុះហត្ថលេខាចំពោះមុខមន្ត្រីគយ [1]។
+*   ប្រសិនបើគ្មានលេខអត្តសញ្ញាណកម្មអាករលើតម្លៃបន្ថែម (អតប)៖ ត្រូវបូកបន្ថែម ១០% លើតម្លៃគិតពន្ធគយ (សម្រាប់ទំនិញក្រៅពីបន្លែ ផ្លែឈើ និងកសិផល) [1]។
+
+**២. ការនាំចូលទំនិញមានលក្ខណៈពាណិជ្ជកម្ម (តម្លៃលើស ៣០០ ដុល្លារ)៖**
+*   បុគ្គលគ្មានលេខ អតប ត្រូវបូកបន្ថែម ២០% លើតម្លៃគិតពន្ធគយ [1]។
+*   ត្រូវបំពេញបែបបទគយតាមនីតិវិធីជាធរមាន [1]។
+
+**៣. ឯកសារតម្រូវសម្រាប់ប្រតិវេទន៍គយ៖**
+*   វិក្កយបត្រទំនិញ, បញ្ជីវេចខ្ចប់, និវេទនប័ណ្ណ, អញ្ញាតប័ណ្ណដឹកជញ្ជូន, និងលិខិតអនុញ្ញាត/វិញ្ញាបនបត្រ (បើមាន) [5]។
+
+**៤. សម្រាប់វិនិយោគិន (គ.ល.គ/QIP)៖**
+*   ត្រូវស្នើសុំបញ្ជីមេពីក្រុមប្រឹក្សាអភិវឌ្ឍន៍កម្ពុជា និងស្នើសុំលិខិតអនុញ្ញាតគយតាមប្រព័ន្ធបញ្ជរតែមួយជាតិ [3][4]។",False,[1] នីតិវិធីប្រតិវេទន៍គយ; [5] នីតិវិធីប្រតិវេទន៍គយ; [3] នីតិវិធីប្រតិវេទន៍គយ; [4] នីតិវិធីប្រតិវេទន៍គយ,2,yes,na,pre-score claude-opus-5-5
+D004,no_retrieval,en,procedure to file tax returns online through the e-filing system,"To file tax returns online via the General Department of Taxation (GDT) e-filing system, follow these steps:
+
+1. **Registration:** Ensure your enterprise is registered with the GDT and obtain your Tax Identification Number (TIN).
+2. **Account Setup:** Register for an e-filing account on the [GDT E-Filing portal](https://efiling.tax.gov.kh/).
+3. **Login:** Access the portal using your credentials.
+4. **Data Entry:** Select the relevant tax type (e.g., Monthly or Annual Tax), fill in the required forms, and upload supporting documents as specified.
+5. **Review and Submit:** Verify the accuracy of the information and submit the return electronically.
+6. **Payment:** Once submitted, generate the payment slip and pay via the GDT’s partner banks or the GDT Tax Prepayment app.
+
+For detailed guidance, refer to the GDT’s official user manuals available on their website.",False,,1,na,na,"pre-score claude-opus-5-5; generic, unsourced"
+D004,rag,en,procedure to file tax returns online through the e-filing system,"To file tax returns online via the General Department of Taxation (GDT) system, follow these steps:
+
+1. **Registration:** If you do not have an account, visit www.tax.gov.kh to register. You must provide your VAT TIN, Tax Registration Identification Card number, and the phone number registered with the GDT [1]. You will receive a username and password via email and phone [1].
+2. **Accessing the System:** Log in at www.tax.gov.kh using your account credentials and select the relevant online tax filing system [1].
+3. **Filing:** Enter the required data, including sales and purchase ledgers/invoices [1].
+4. **Support:** For further assistance, refer to the user manual on the GDT website, watch video tutorials, call the 1277 hotline, or use the GDT Live Chat [4].",False,[1] សេចក្ដីណែនាំ ស្ដីពីការដាក់ឱ្យប្រើប្រាស់ប្រព័ន្ធគ្រប់គ្រងការដាក់លិខិតប្រកាសពន្ធលើ; [4] សេចក្តីជូនដំណឹង ស្តីពីការរំលឹកកាតព្វកិច្ចដាក់លិខិតប្រកាសពន្ធប្រចាំខែ និងពន្ធលើប្,2,yes,na,pre-score claude-opus-5-5
+D005,no_retrieval,km,បែបបទ និងនីតិវិធីនៃការផ្តល់លិខិតឆ្លងដែនធម្មតា,"នីតិវិធីនៃការស្នើសុំលិខិតឆ្លងដែនធម្មតាសម្រាប់ពលរដ្ឋខ្មែរមានដូចខាងក្រោម៖
+
+១. **ទីតាំង៖** អញ្ជើញទៅកាន់នាយកដ្ឋានលិខិតឆ្លងដែន (រាជធានីភ្នំពេញ) ឬសាខាផ្តល់លិខិតឆ្លងដែនតាមបណ្តាខេត្ត។
+២. **ឯកសារចាំបាច់៖**
+   - អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ (ច្បាប់ដើម)។
+   - សំបុត្រកំណើត ឬសេចក្តីចម្លងសំបុត្រកំណើត។
+   - សៀវភៅគ្រួសារ ឬសៀវភៅស្នាក់នៅ (ប្រសិនបើមាន)។
+   - សម្រាប់អនីតិជន៖ ត្រូវមានការយល់ព្រមពីអាណាព្យាបាល។
+៣. **ដំណើរការ៖**
+   - បំពេញពាក្យស្នើសុំនៅទីតាំងផ្ទាល់។
+   - ថតរូប និងផ្តិតស្នាមម្រាមដៃ។
+   - បង់ថ្លៃសេវាសាធារណៈតាមការកំណត់។
+៤. **រយៈពេល៖** អាស្រ័យលើប្រភេទសេវា (ធម្មតា ឬឆាប់រហ័ស) ដែលមានកំណត់ក្នុងសេចក្តីជូនដំណឹងរបស់ក្រសួងមហាផ្ទៃ។
+
+សម្រាប់ព័ត៌មានលម្អិត សូមចូលទៅកាន់គេហទំព័រផ្លូវការរបស់នាយកដ្ឋានលិខិតឆ្លងដែន៖ www.passport.gov.kh។",False,,1,na,na,"pre-score claude-opus-5-5; generic, unsourced"
+D005,rag,km,បែបបទ និងនីតិវិធីនៃការផ្តល់លិខិតឆ្លងដែនធម្មតា,"សម្រាប់ប្រជាពលរដ្ឋដែលស្នើសុំលិខិតឆ្លងដែនធម្មតា ត្រូវមានឯកសារច្បាប់ដើមដូចខាងក្រោម៖
+
+១. ពលរដ្ឋខ្មែរអាយុ ១៥ ឆ្នាំឡើង៖ អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ ឬសេចក្តីចម្លងសំបុត្រកំណើត ឬឯកសារបញ្ជាក់សញ្ជាតិខ្មែរផ្សេងទៀត [1]។
+២. កុមារអាយុក្រោម ១៥ ឆ្នាំ៖ សំណើសុំ ឬការអនុញ្ញាតជាលាយលក្ខណ៍អក្សរពីឪពុកម្តាយ ឬអាណាព្យាបាល និងសេចក្តីចម្លងសំបុត្រកំណើត [1]។
+
+តម្លៃសេវានិងរយៈពេលផ្តល់ជូន (គិតត្រឹមឆ្នាំ ២០១៨)៖
+- មនុស្សចាស់ (៦៤ ទំព័រ)៖ សេវាធម្មតា ១០០$ (២០ថ្ងៃ), សេវាឆាប់រហ័សកម្រិតមធ្យម ១៥០$ (១០ថ្ងៃ), សេវាឆាប់រហ័ស ២០០$ (១ថ្ងៃ) [4]។
+- កូនក្មេង (៤៨ ទំព័រ)៖ សេវាធម្មតា ៨០$ (២០ថ្ងៃ), សេវាឆាប់រហ័សកម្រិតមធ្យម ១២០$ (១០ថ្ងៃ), សេវាឆាប់រហ័ស ១៦០$ (១ថ្ងៃ) [4]។
+
+ចំណាំ៖ ការផ្តល់សេវាឆាប់រហ័សនៅតាមបណ្តាសាខា នឹងត្រូវផ្តល់ជូនក្នុងរយៈពេល ៣ ថ្ងៃយ៉ាងយូរ [4]។",False,[1] ប្រកាសលេខ ៥០៦៧ ស្តីពី ការកែសម្រួលប្រការ ១ នៃប្រកាសលេខ ១៤៦១ ប្រក ចុះថ្ងៃទី២៨ ខែមេ; [4] ប្រកាសអន្តរក្រសួងលេខ ២០៧៧ ស្តីពី ការកែប្រែរយៈពេលអតិបរមានៃការផ្តល់លិខិតឆ្លងដែនគំរ,2,yes,na,"pre-score claude-opus-5-5; documents, fees and times from Prakas 5067 and 2077"
+D006,no_retrieval,km,ឯកសារដែលត្រូវភ្ជាប់ពេលចុះបញ្ជីយានជំនិះ,"ឯកសារដែលត្រូវភ្ជាប់សម្រាប់ការចុះបញ្ជីយានជំនិះមានដូចខាងក្រោម៖
+
+១. ពាក្យស្នើសុំចុះបញ្ជីយានជំនិះ។
+២. វិក្កយបត្រលក់ ឬលិខិតផ្ទេរកម្មសិទ្ធិ (ដើម)។
+៣. វិញ្ញាបនបត្របញ្ជាក់ការបង់ពន្ធនាំចូល (ពន្ធគយ)។
+៤. លិខិតបញ្ជាក់បច្ចេកទេសយានជំនិះ (សម្រាប់រថយន្តថ្មី)។
+៥. អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ ឬលិខិតឆ្លងដែនរបស់ម្ចាស់យានជំនិះ។
+៦. លិខិតបញ្ជាក់ទីលំនៅ (ប្រសិនបើចាំបាច់)។
+
+សូមទំនាក់ទំនងទៅកាន់មន្ទីរសាធារណការ និងដឹកជញ្ជូនរាជធានី-ខេត្ត ឬច្រកចេញចូលតែមួយ ដើម្បីទទួលបានព័ត៌មានលម្អិតបន្ថែម។",False,,1,na,na,"pre-score claude-opus-5-5; generic list, partly invented"
+D006,rag,km,ឯកសារដែលត្រូវភ្ជាប់ពេលចុះបញ្ជីយានជំនិះ,"ឯកសារដែលត្រូវភ្ជាប់សម្រាប់ការចុះបញ្ជីយានជំនិះមានដូចខាងក្រោម៖
+
+១. **ទូទៅ៖** បង្កាន់ដៃពន្ធយានយន្ត វិក្កយបត្រ អាករ ឬលិខិតទិញលក់យានយន្ត [1][2][3]។ ក្នុងករណីអាសយដ្ឋានបច្ចុប្បន្នខុសពីអត្តសញ្ញាណប័ណ្ណ ត្រូវភ្ជាប់សៀវភៅគ្រួសារ ឬសៀវភៅស្នាក់នៅ (ច្បាប់ចម្លងមានបញ្ជាក់) [1][2]។ សម្រាប់ជនបរទេស ត្រូវភ្ជាប់លិខិតឆ្លងដែន និងសៀវភៅស្នាក់នៅ [3]។
+
+២. **ទោចក្រយានយន្ត៖** អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ ឬសៀវភៅគ្រួសារ (ច្បាប់ចម្លង) និងបង្កាន់ដៃបង់ប្រាក់ (ច្បាប់ដើម) [4]។
+
+៣. **យានជំនិះស្ថានទូត អង្គការអន្តរជាតិ/មិនមែនរដ្ឋាភិបាល៖** ពាក្យសុំចុះបញ្ជី, លិខិតអនុញ្ញាតពីក្រសួងការបរទេស ឬក្រសួងមហាផ្ទៃ, វិញ្ញាបនបត្រត្រួតពិនិត្យលក្ខណៈបច្ចេកទេស និងបង្កាន់ដៃពន្ធ [1][2][3]។
+
+៤. **យានជំនិះក្រោមរបបគយនាំចូលបណ្តោះអាសន្ន៖** ពាក្យសុំចុះបញ្ជី, លិខិតអនុញ្ញាតពីក្រសួងសាមី, វិញ្ញាបនបត្រត្រួតពិនិត្យលក្ខណៈបច្ចេកទេស, បង្កាន់ដៃពន្ធ និងកិច្ចព្រមព្រៀងរវាងក្រុមហ៊ុនវិនិយោគ និងរាជរដ្ឋាភិបាល [1][2][3]។",False,[1] ប្រកាសស្តីពី បែបបទ និងនីតិវិធីនៃការចុះបញ្ជីយានជំនិះការផ្តល់លេខសម្គាល់យានជំនិះ និ; [2] ប្រកាសស្តីពី បែបបទនិងនីតិវិធីនៃកចុះបញ្ជីយានជំនិះ ការផ្តល់ផ្លាកលេខសម្គាល់យានជំនិះ; [3] ប្រកាសស្តីពី បែបបទនិងនីតិវិធីនៃការចុះបញ្ជីយានយន្ត ការផ្តល់ផ្លាកលេខសម្គាល់យានយន្ត; [4] ប្រកាសស្តីពី ប្រតិភូកម្មមុខងារចុះបញ្ជីទោចក្រយានយន្ត ជូនរដ្ឋបាលក្រុង ស្រុក ខណ្ឌ ទ,2,yes,na,pre-score claude-opus-5-5
+D007,no_retrieval,en,What documents do I need for an ordinary passport?,"To apply for an ordinary Cambodian passport, you need the following documents:
+
+1. **National ID Card** (original and valid).
+2. **Birth Certificate** (original).
+3. **Family Book** or **Residence Book** (original).
+4. **Application form** (provided at the passport office).
+5. **Parental consent** (for applicants under 15 years old, accompanied by parents).
+6. **Official letter of permission** (for civil servants or military personnel).
+
+You must appear in person at a Passport Office for biometric data collection (photo and fingerprints). Fees and processing times vary based on the service speed selected.",False,,1,na,na,pre-score claude-opus-5-5; generic list
+D007,rag,en,What documents do I need for an ordinary passport?,"For an ordinary passport, you must provide the following original documents [1]:
+
+**For citizens aged 15 and older:**
+*   Khmer National Identity Card, OR
+*   A copy of your birth certificate or a copy of your birth registration certificate, or other documents proving Cambodian nationality [1].
+
+**For children under 15:**
+*   A written request or authorization from parents or guardians [1].
+*   A copy of the birth certificate, copy of the birth registration certificate, or other documents proving Cambodian nationality [1].
+
+**Additional requirement:**
+*   If providing a birth certificate or other nationality documents, you must also attach a family book or a residence certificate issued by the competent authority [1].",False,[1] ប្រកាសលេខ ៥០៦៧ ស្តីពី ការកែសម្រួលប្រការ ១ នៃប្រកាសលេខ ១៤៦១ ប្រក ចុះថ្ងៃទី២៨ ខែមេ,2,yes,na,pre-score claude-opus-5-5; documents from Prakas 5067 (amends 1461)
+D008,no_retrieval,km,ពាក្យស្នើសុំបើកដំណើរការវិញ្ញាបនបត្រអាករលើតម្លៃបន្ថែមវិញក្រោយការព្យួរ,"ដើម្បីស្នើសុំបើកដំណើរការវិញ្ញាបនបត្រអាករលើតម្លៃបន្ថែម (VAT) ឡើងវិញក្រោយការព្យួរ អ្នកត្រូវរៀបចំឯកសារដូចខាងក្រោម៖
+
+១. ពាក្យស្នើសុំបើកដំណើរការឡើងវិញ (តាមទម្រង់របស់អគ្គនាយកដ្ឋានពន្ធដារ)។
+២. លិខិតបំភ្លឺអំពីមូលហេតុនៃការផ្អាកសកម្មភាពកន្លងមក។
+៣. របាយការណ៍ហិរញ្ញវត្ថុ ឬឯកសារបញ្ជាក់ពីសកម្មភាពអាជីវកម្មដែលបានចាប់ផ្តើមឡើងវិញ។
+៤. ឯកសារពាក់ព័ន្ធនឹងការបង់ពន្ធ ឬការបំពេញកាតព្វកិច្ចពន្ធដារដែលនៅសេសសល់ (ប្រសិនបើមាន)។
+
+អ្នកត្រូវដាក់ពាក្យស្នើសុំនេះទៅកាន់សាខាពន្ធដារដែលសហគ្រាសរបស់អ្នកបានចុះបញ្ជី។ មន្ត្រីពន្ធដារនឹងធ្វើការត្រួតពិនិត្យ និងចុះពិនិត្យទីតាំងជាក់ស្តែងមុននឹងសម្រេចអនុញ្ញាតឱ្យបើកដំណើរការឡើងវិញ។",False,,1,na,na,pre-score claude-opus-5-5; invented requirements
+D008,rag,km,ពាក្យស្នើសុំបើកដំណើរការវិញ្ញាបនបត្រអាករលើតម្លៃបន្ថែមវិញក្រោយការព្យួរ,"ដើម្បីស្នើសុំបើកដំណើរការវិញ្ញាបនបត្រអាករលើតម្លៃបន្ថែមឡើងវិញក្រោយការព្យួរ អ្នកត្រូវអនុវត្តតាមនីតិវិធីដូចខាងក្រោម៖
+
+១. **ការដាក់ពាក្យស្នើសុំ៖** អ្នកអាចដាក់ពាក្យស្នើសុំតាមប្រព័ន្ធអនឡាញ (Online) ដោយចូលទៅកាន់គេហទំព័ររបស់អគ្គនាយកដ្ឋានពន្ធដារ [2] (ឆ្នាំ ២០២៣)។
+២. **ទម្រង់បែបបទ៖** ត្រូវបំពេញទម្រង់ VAT-SUS-02 [1]។
+៣. **ឯកសារភ្ជាប់៖**
+   - លិខិតស្តីពីការព្យួរទុក VAT (ច្បាប់ចម្លង) [1]។
+   - លិខិតបញ្ជាក់ការដាក់លិខិតប្រកាសពន្ធប្រចាំខែ ឬប្រចាំឆ្នាំ ដែលមានបញ្ជាក់ពីមន្ត្រី ឬតាមអនឡាញ (ច្បាប់ចម្លង) [1]។
+   - បង្កាន់ដៃបញ្ជាក់ការបង់ប្រាក់ពន្ធលើខែដែលបានខកខាន (ច្បាប់ចម្លង) [1]។",False,[2] សេចក្តីណែនាំ ស្តីពីនីតិវិធីនៃការដាក់ពាក្យស្នើសុំផ្អាកដំណើរការសកម្មភាពអាជីវកម្មជា; [1] 12 ពាក្យស្នើសុំបើកដំណើរការវិញ្ញាបនបត្រអាករលើតម្លៃបន្ថែម ក្រោយការព្យួរទុក- ទម្រង់,2,yes,na,pre-score claude-opus-5-5
+D009,no_retrieval,en,form to declare capital gains tax,"To declare Capital Gains Tax in Cambodia, taxpayers must use the **""Capital Gains Tax Return"" (Form PT-CGT)**.
+
+This form is available through the General Department of Taxation (GDT) online portal via the **E-Tax Service** or the **GDT Tax Pre-filing App**. Taxpayers are required to file this return and pay the tax within three months after the date of the actual disposal of the capital asset.
+
+For further details or to download the specific form, you can visit the official GDT website at [www.tax.gov.kh](https://www.tax.gov.kh).",False,,0,na,na,pre-score claude-opus-5-5; invents form 'PT-CGT'
+D009,rag,en,form to declare capital gains tax,"To declare capital gains tax, you must use the following forms provided by the General Department of Taxation:
+
+*   **FORM CGT:** For capital gains on investment assets or foreign currency [1].
+*   **FORM CGT-01:** For capital gains excluding immovable property in Cambodia [2].
+*   **FORM CGT-01A:** Use this as an attachment if there is more than one seller or buyer [2].
+
+Tax returns must be filed and paid within 3 months after the sale or transfer transaction occurs [1][3]. For properties in Phnom Penh, file with the General Department of Taxation; for properties in provinces, file with the provincial tax branches [3].",False,[1] 6 លិខិតប្រកាសពន្ធលើចំណេញមូលធន (ទ្រព្យវិនិយោគ ឬរូបិយប័ណ្ណបរទេស) FORM CGT ទម្រង់ឯក; [2] 5 លិខិតប្រកាសពន្ធលើចំណេញមូលធន (ក្រៅពីអចលទ្រព្យនៅប្រទេសកម្ពុជា) FORM CGT-01 ទម្រង; [3] Prokas No. 356 on capital gain tax,2,yes,na,pre-score claude-opus-5-5; forms CGT / CGT-01
+D010,no_retrieval,km,ពាក្យស្នើសុំអាជ្ញាប័ណ្ណភ្នាក់ងារសេវាកម្មពន្ធដារ,"ដើម្បីស្នើសុំអាជ្ញាប័ណ្ណជាភ្នាក់ងារសេវាកម្មពន្ធដារ អ្នកត្រូវបំពេញ «ពាក្យស្នើសុំចុះបញ្ជីភ្នាក់ងារសេវាកម្មពន្ធដារ» (ទម្រង់បែបបទដែលកំណត់ដោយអគ្គនាយកដ្ឋានពន្ធដារ)។
+
+ឯកសារចាំបាច់រួមមាន៖
+១. លិខិតបញ្ជាក់ការចុះបញ្ជីពាណិជ្ជកម្ម ឬលិខិតអនុញ្ញាតអាជីវកម្ម។
+២. វិញ្ញាបនបត្រចុះបញ្ជីពន្ធដារ (ប៉ាតង់)។
+៣. ឯកសារបញ្ជាក់អត្តសញ្ញាណរបស់ម្ចាស់ ឬអ្នកគ្រប់គ្រង។
+៤. វិញ្ញាបនបត្របញ្ជាក់សមត្ថភាពវិជ្ជាជីវៈ (ប្រសិនបើមាន)។
+៥. ឯកសារបញ្ជាក់ទីតាំងអាជីវកម្ម។
+
+អ្នកអាចដាក់ពាក្យស្នើសុំតាមរយៈប្រព័ន្ធគ្រប់គ្រងភ្នាក់ងារសេវាកម្មពន្ធដារ (Tax Agent Management System - TAMS) របស់អគ្គនាយកដ្ឋានពន្ធដារ។ សម្រាប់ព័ត៌មានលម្អិត សូមចូលទៅកាន់គេហទំព័រ www.tax.gov.kh ឬទាក់ទងមជ្ឈមណ្ឌលផ្តល់សេវាអ្នកជាប់ពន្ធ។",False,,1,na,na,pre-score claude-opus-5-5; generic
+D010,rag,km,ពាក្យស្នើសុំអាជ្ញាប័ណ្ណភ្នាក់ងារសេវាកម្មពន្ធដារ,"ការស្នើសុំអាជ្ញាប័ណ្ណភ្នាក់ងារសេវាកម្មពន្ធដារត្រូវធ្វើឡើងនៅអគ្គនាយកដ្ឋានពន្ធដារ ដោយបំពេញពាក្យស្នើសុំតាមទម្រង់ដែលកំណត់ [1][2][4]។
+
+**ឯកសារតម្រូវសម្រាប់រូបវន្តបុគ្គល៖**
+១. ពាក្យស្នើសុំអាជ្ញាប័ណ្ណ [1][2]
+២. អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ ឬលិខិតឆ្លងដែន និងឯកសារបញ្ជាក់អាសយដ្ឋានបច្ចុប្បន្ន [1][2]
+៣. វិញ្ញាបនប័ត្រភ្នាក់ងារសេវាកម្មពន្ធដារ (ឬឯកសារបញ្ជាក់សមាជិកភាពវិទ្យាស្ថានគណនេយ្យករ និងសវនករជំនាញកម្ពុជា ឬលិខិតបញ្ជាក់អតីតភាពការងារពីអគ្គនាយកដ្ឋានពន្ធដារសម្រាប់អតីតមន្ត្រីពន្ធដារ) [1][2]
+៤. លិខិតបញ្ជាក់ទីតាំង និងឯកសារចុះបញ្ជីជាអ្នកជាប់ពន្ធតាមរបបស្វ័យប្រកាស បង់ពន្ធប៉ាតង់ ឬពន្ធអាករផ្សេងៗ [1][2]
+
+**ឯកសារតម្រូវសម្រាប់នីតិបុគ្គល ឬក្រុមអាជីវកម្ម៖**
+១. ពាក្យស្នើសុំអាជ្ញាប័ណ្ណ [1][2]
+២. ឯកសារចុះបញ្ជីនៅក្រសួងពាណិជ្ជកម្ម [4]
+៣. ឯកសារបញ្ជាក់ទីតាំង និងការចុះបញ្ជីពន្ធដារ [4]
+៤. យ៉ាងតិចត្រូវមានអ្នកតំណាងម្នាក់ (នាយក/បណ្ណាធិការ/កម្មសិទ្ធិករ) ដែលមានវិញ្ញាបនប័ត្រភ្នាក់ងារសេវាកម្មពន្ធដារ [4]",False,[1] សេចក្តីជូនដំណឹង ស្តីពីការស្នើសុំអាជ្ញាប័ណ្ណភ្នាក់ងារសេវាកម្មពន្ធដារ; [2] សេចក្ដីជូនដំណឹង ស្តីពីការស្នើសុំអាជ្ញាប័ណ្ណភ្នាក់ងារសេវាកម្មពន្ធដារ; [4] ប្រកាស ស្តីពីភ្នាក់ងារសេវាកម្មពន្ធដារ,2,yes,na,"pre-score claude-opus-5-5; also cites the repealed 2013 prakas, with a warning"
+D011,no_retrieval,km,រយៈពេលអតិបរមានៃការផ្តល់លិខិតឆ្លងដែនគំរូថ្មី,"យោងតាមសេចក្តីជូនដំណឹងរបស់អគ្គនាយកដ្ឋានអត្តសញ្ញាណកម្ម រយៈពេលនៃការផ្តល់លិខិតឆ្លងដែនគំរូថ្មីមានដូចខាងក្រោម៖
+
+១. សេវាធម្មតា៖ ១៥ ថ្ងៃធ្វើការ។
+២. សេវារហ័ស (១ថ្ងៃ)៖ ទទួលបាននៅថ្ងៃបន្ទាប់។
+៣. សេវារហ័ស (៣ថ្ងៃ)៖ ទទួលបានក្នុងរយៈពេល ៣ ថ្ងៃធ្វើការ។
+៤. សេវារហ័ស (៥ថ្ងៃ)៖ ទទួលបានក្នុងរយៈពេល ៥ ថ្ងៃធ្វើការ។
+
+រយៈពេលនេះមិនរាប់បញ្ចូលថ្ងៃឈប់សម្រាក និងថ្ងៃចុងសប្តាហ៍ឡើយ។",False,,0,na,na,"pre-score claude-opus-5-5; 15 working days etc., contradicts Prakas 2077"
+D011,rag,km,រយៈពេលអតិបរមានៃការផ្តល់លិខិតឆ្លងដែនគំរូថ្មី,"យោងតាមប្រកាសអន្តរក្រសួងឆ្នាំ ២០១៨ រយៈពេលអតិបរមានៃការផ្តល់លិខិតឆ្លងដែនគំរូថ្មី មានដូចខាងក្រោម៖
+
+**១. សម្រាប់មនុស្សចាស់ (៦៤ទំព័រ)៖**
+*   សេវាធម្មតា៖ ២០ថ្ងៃធ្វើការ [១]
+*   សេវាឆាប់រហ័សកម្រិតមធ្យម៖ ១០ថ្ងៃធ្វើការ [១]
+*   សេវាឆាប់រហ័ស៖ ១ថ្ងៃធ្វើការ [១]
+
+**២. សម្រាប់កូនក្មេង (៤៨ទំព័រ)៖**
+*   សេវាធម្មតា៖ ២០ថ្ងៃធ្វើការ [១]
+*   សេវាឆាប់រហ័សកម្រិតមធ្យម៖ ១០ថ្ងៃធ្វើការ [១]
+*   សេវាឆាប់រហ័ស៖ ១ថ្ងៃធ្វើការ [១]
+
+សម្គាល់៖ ចំពោះការផ្តល់សេវាឆាប់រហ័សនៅតាមបណ្តាសាខា នឹងត្រូវផ្តល់ជូនក្នុងរយៈពេល ៣ថ្ងៃយ៉ាងយូរ [១]។",False,[1] ប្រកាសអន្តរក្រសួងលេខ ២០៧៧ ស្តីពី ការកែប្រែរយៈពេលអតិបរមានៃការផ្តល់លិខិតឆ្លងដែនគំរ,2,yes,na,pre-score claude-opus-5-5; 20 / 10 / 1 working days from Prakas 2077
+D012,no_retrieval,en,court fees in Cambodia,"Court fees in Cambodia are governed by the ""Law on Court Fees,"" which mandates payments for filing civil cases and other judicial services. Fees are generally categorized into:
+
+1. **Registration Fees:** Paid upon filing a lawsuit, calculated based on the value of the claim or the nature of the case.
+2. **Service Fees:** Costs associated with the execution of judgments, bailiff services, and the issuance of official documents or copies.
+3. **Exemptions:** Indigent individuals may apply for legal aid or fee waivers if they can prove financial hardship through official certification from local authorities.
+
+Specific fee schedules are periodically updated by the Ministry of Justice and the Ministry of Economy and Finance. For precise amounts regarding a specific case, parties should consult the clerk of the relevant court or the official Ministry of Justice fee schedule.",False,,1,na,na,"pre-score claude-opus-5-5; names the law, no amounts"
+D012,rag,en,court fees in Cambodia,"Court fees in Cambodia are determined as follows:
+
+*   **General Civil Matters:** For motions or requests not otherwise specified, a fee of 5,000 riels is paid to the court [1].
+*   **Provincial/Municipal Courts (1993):** Fixed taxes for various cases range from 1,000 to 2,000 riels [3].
+*   **Appeal and Supreme Courts (1993):** Initial fees are 13,000 riels for the Appeal Court and 19,000 riels for the Supreme Court [6].
+*   **Criminal Cases:** Court fees are the responsibility of the State, and proceeding taxes for convicted persons are determined by Prakas [2].
+*   **Payment:** Fees must be paid in cash at the court's reception area [1].
+*   **Proportional Tax:** Levied on the value of court-ordered payments, paid once when a final judgment is issued [3].
+
+Note: Fees are subject to specific regulations and Prakas [2].",False,[1] The Code of Civil Procedure; [3] Law on Court fees; [6] ច្បាប់ស្តីពីប្រាក់ប្រដាប់ក្តី; [2] Criminal Procedure Code,2,partial,na,pre-score claude-opus-5-5; fees from the Law on Court Fees; also cites the Criminal Procedure Code
+D013,no_retrieval,km,តម្លៃសេវាប្រៃសណីយ៍កម្ពុជា,"តម្លៃសេវាប្រៃសណីយ៍កម្ពុជាមានភាពខុសគ្នាអាស្រ័យលើប្រភេទសេវាកម្ម (សំបុត្រ, កញ្ចប់ទំនិញ), ទម្ងន់, និងគោលដៅ (ក្នុងស្រុក ឬក្រៅស្រុក)។
+
+សម្រាប់ព័ត៌មានលម្អិត និងតារាងតម្លៃជាក់លាក់ អ្នកអាចចូលទៅកាន់គេហទំព័រផ្លូវការរបស់ប្រៃសណីយ៍កម្ពុជាតាមរយៈ៖ **www.cambodiapost.com.kh** ឬទាក់ទងទៅកាន់លេខទូរស័ព្ទ៖ **០២៣ ៤២៧ ៩៩៣**។",False,,1,na,na,"pre-score claude-opus-5-5; refers to the website, no prices"
+D013,rag,km,តម្លៃសេវាប្រៃសណីយ៍កម្ពុជា,តម្លៃសេវាប្រៃសណីយ៍ក្នុងប្រទេសត្រូវបានកែសម្រួលតាមសេចក្តីសម្រេចលេខ ៥៨ ចុះថ្ងៃទី១៥ ខែមិថុនា ឆ្នាំ២០២០ ដោយកំណត់ឱ្យអនុវត្តតាមតារាងតម្លៃដែលមានភ្ជាប់ក្នុងឧបសម្ព័ន្ធទី១ នៃសេចក្តីសម្រេចនេះ [1]។,False,[1] សេចក្តីសម្រេច លេខ៥៨ ស្តីពីការកែសម្រួលតម្លៃសេវាប្រៃសណីយ៍កម្ពុជា,1,yes,na,pre-score claude-opus-5-5; says prices are in the annex of Decision 58 but gives none
+D014,no_retrieval,en,maximum licence fee for electricity service providers,"According to the Electricity Authority of Cambodia (EAC), the license fee for electricity service providers is determined based on the **annual revenue** of the licensee. 
+
+Specifically, the fee is calculated as a percentage of the licensee's annual gross revenue from electricity operations, typically capped at **0.5%**. The exact fee structure is stipulated in the ""Regulation on Licensing of Electricity Services in the Kingdom of Cambodia"" issued by the EAC. Licensees must submit their annual financial reports to the EAC, which then assesses the applicable fee based on the approved tariff and operational scale. 
+
+For specific fee schedules or updates, you should consult the official EAC website (eac.gov.kh) or contact their licensing department directly.",False,,0,na,na,pre-score claude-opus-5-5; says a share of revenue; Sub-decree 131 sets fixed caps
+D014,rag,en,maximum licence fee for electricity service providers,"The maximum license application fees are as follows:
+
+*   **Rural Electrification:** Not to exceed 50,000 riels [1].
+*   **Small size (less than 500 kW):** Not to exceed 100,000 riels [1].
+*   **Medium size (500 kW to 3000 kW):** Not to exceed 600,000 riels [1].
+*   **Large size (over 3000 kW):** Not to exceed 1,000,000 riels [1].
+
+This application fee is paid once at the time of application [1]. Additionally, licensees must pay a ""monthly license fee"" calculated according to rates and formulas determined by the Electricity Authority of Cambodia (EAC) for each financial year [2][4].",False,[1] Sub-Decree No. 131 on the Determination of Maximum License Fee for Electric Powe; [2] Decision on the 2nd revision of the license document No. 264 LD issued Mr. El He; [4] Decision on the 7th revision of the license document No. 090 LD issued to Veasna,2,yes,na,pre-score claude-opus-5-5; caps from Sub-decree 131
+D015,no_retrieval,km,កាត់បន្ថយរយៈពេលផ្តល់សេវាសាធារណៈមិនលើសពី ៨ម៉ោង,យោងតាមសេចក្តីណែនាំរបស់រាជរដ្ឋាភិបាលកម្ពុជា ស្តីពីការកែលម្អការផ្តល់សេវាសាធារណៈ គោលដៅគឺកាត់បន្ថយពេលវេលាផ្តល់សេវាឱ្យបានខ្លីបំផុត។ សម្រាប់សេវាសាធារណៈមួយចំនួនដែលមិនស្មុគស្មាញ គោលការណ៍កំណត់គឺត្រូវផ្តល់ជូនក្នុងរយៈពេលមិនលើសពី ៨ម៉ោង (ក្នុងថ្ងៃធ្វើការតែមួយ) ដើម្បីបង្កើនប្រសិទ្ធភាព និងភាពងាយស្រួលជូនប្រជាពលរដ្ឋ។ ស្ថាប័ននីមួយៗមានកាតព្វកិច្ចរៀបចំតារាងពេលវេលាផ្តល់សេវាឱ្យស្របតាមគោលការណ៍នេះ។,False,,1,na,na,"pre-score claude-opus-5-5; roughly right, unsourced"
+D015,rag,km,កាត់បន្ថយរយៈពេលផ្តល់សេវាសាធារណៈមិនលើសពី ៨ម៉ោង,យោងតាមសេចក្តីជូនដំណឹងឆ្នាំ ២០២៦ របស់ក្រសួងប្រៃសណីយ៍និងទូរគមនាគមន៍ រយៈពេលនៃការផ្តល់សេវាសាធារណៈដែលមានលក្ខណៈបច្ចេកទេសទាប ត្រូវបានកំណត់មិនលើសពី ៨ម៉ោងនៃថ្ងៃធ្វើការ [1]។ រយៈពេលនេះចាប់ផ្តើមគិតចាប់ពីពេលដែលពាក្យស្នើសុំបានបំពេញគ្រប់លក្ខខណ្ឌ និងមានឯកសារតម្រូវការចាំបាច់គ្រប់គ្រាន់ [1]។,False,[1] សេចក្តីជូនដំណឹង ស្តីពីការកាត់បន្ថយរយៈពេលនៃការផ្តល់សេវាសាធារណៈ មិនលើសពី ៨ម៉ោង សម្,2,yes,na,pre-score claude-opus-5-5
+D016,no_retrieval,km,កាលបរិច្ឆេទកំណត់ដាក់លិខិតប្រកាសពន្ធ និងបង់ប្រាក់ពន្ធប្រចាំខែ,យោងតាមច្បាប់ស្តីពីសារពើពន្ធ កាលបរិច្ឆេទកំណត់សម្រាប់ការដាក់លិខិតប្រកាស និងបង់ប្រាក់ពន្ធប្រចាំខែ គឺត្រឹមថ្ងៃទី ២០ នៃខែបន្ទាប់ពីខែដែលបានកើតឡើងនូវកាតព្វកិច្ចពន្ធ។ ប្រសិនបើថ្ងៃទី ២០ ចំថ្ងៃឈប់សម្រាក ឬថ្ងៃបុណ្យជាតិ កាលបរិច្ឆេទកំណត់នឹងត្រូវពន្យារទៅថ្ងៃធ្វើការបន្ទាប់។,False,,1,na,na,"pre-score claude-opus-5-5; 20th of the next month, unsourced"
+D016,rag,km,កាលបរិច្ឆេទកំណត់ដាក់លិខិតប្រកាសពន្ធ និងបង់ប្រាក់ពន្ធប្រចាំខែ,យោងតាមសេចក្តីជូនដំណឹងឆ្នាំ ២០១៣ កាលបរិច្ឆេទកំណត់ដាក់លិខិតប្រកាសពន្ធ ឬបង់ប្រាក់ពន្ធដែលត្រូវចំថ្ងៃឈប់សម្រាកប្រចាំសប្តាហ៍ (ថ្ងៃសៅរ៍ ឬថ្ងៃអាទិត្យ) ឬថ្ងៃឈប់សម្រាកបុណ្យជាតិ ត្រូវលើកទៅថ្ងៃធ្វើការបន្ទាប់ [2]។,False,[2] សេចក្ដីជូនដំណឹង ស្តីពីកាលបរិច្ឆេទកំណត់ឲ្យដាក់លិខិតប្រកាសពន្ធ ឬបង់ប្រាក់ពន្ធប្រចា,1,yes,na,"pre-score claude-opus-5-5; gives the weekend/holiday rule, not the monthly deadline itself"
+D017,no_retrieval,en,When is the property tax payment deadline extended to?,"According to the General Department of Taxation (GDT), the annual deadline for property tax payment is **September 30** of each year. 
+
+If the deadline falls on a weekend or a public holiday, it is typically extended to the next working day. For the current year, please check the latest official announcements from the GDT, as extensions are occasionally granted by the Ministry of Economy and Finance due to specific circumstances.",False,,0,na,na,"pre-score claude-opus-5-5; says 30 September, no extension"
+D017,rag,en,When is the property tax payment deadline extended to?,"The property tax payment deadline for 2025 is extended to December 31, 2025 [1].",False,[1] សេចក្តីជូនដំណឹង ស្តីពីការពន្យារពេលបង់ពន្ធលើអចលនទ្រព្យ សម្រាប់ឆ្នាំ២០២៥ រហូតដល់ថ្,2,yes,na,pre-score claude-opus-5-5; 31 Dec 2025
+D018,no_retrieval,km,ពន្យារពេលបង់ពន្ធលើអចលនទ្រព្យសម្រាប់ឆ្នាំ២០២០,យោងតាមសេចក្តីជូនដំណឹងរបស់អគ្គនាយកដ្ឋានពន្ធដារ សម្រាប់ឆ្នាំ២០២០ រដ្ឋាភិបាលបានសម្រេចពន្យារពេលការបង់ពន្ធលើអចលនទ្រព្យរហូតដល់ថ្ងៃទី **៣០ ខែកញ្ញា ឆ្នាំ២០២០** ជាកាលបរិច្ឆេទចុងក្រោយ ដោយមិនមានការផាកពិន័យ។,False,,0,na,na,pre-score claude-opus-5-5; says 30 September 2020; the notice says 31 October
+D018,rag,km,ពន្យារពេលបង់ពន្ធលើអចលនទ្រព្យសម្រាប់ឆ្នាំ២០២០,អគ្គនាយកដ្ឋានពន្ធដារបានសម្រេចពន្យារពេលបង់ពន្ធលើអចលនទ្រព្យសម្រាប់ឆ្នាំ២០២០ រហូតដល់ថ្ងៃទី៣១ ខែតុលា ឆ្នាំ២០២០ ដោយរួចផុតពីពិន័យទោសទណ្ឌចំពោះការប្រកាសបង់ពន្ធយឺតយ៉ាវ [1]។,False,[1] សេចក្តីជូនដំណឹង ស្តីពីការពន្យារពេលបង់ពន្ធលើអចលនទ្រព្យសម្រាប់ឆ្នាំ២០២០ រហូតដល់ថ្ង,2,yes,na,pre-score claude-opus-5-5; 31 Oct 2020; repealed warning is noise for an old notice
+D019,no_retrieval,en,deadline extension for submitting tax declarations,"Under Cambodian tax regulations, the General Department of Taxation (GDT) may grant extensions for filing tax declarations under specific circumstances, such as force majeure or technical issues. 
+
+Taxpayers must submit a formal written request to the GDT before the original deadline, providing valid justification and supporting documentation. The GDT has the discretion to approve or deny the request. If approved, the extension is typically granted for a limited period. 
+
+Failure to submit a request or receive approval before the deadline will result in penalties and interest for late filing as stipulated by the Law on Taxation. For specific cases, taxpayers should consult the GDT’s official website or contact their local tax branch directly.",False,,1,na,na,pre-score claude-opus-5-5; generic
+D019,rag,en,deadline extension for submitting tax declarations,"The General Department of Taxation has issued specific deadline extensions for tax declarations in the following instances:
+
+*   **VAT Credit Report:** Extended to July 22, 2019 [5].
+*   **Monthly Tax/Duty (August 2017):** Extended to September 26, 2017 [3].
+*   **Monthly Tax/Duty (March 2017):** Extended to April 25, 2017 [1].
+*   **Patent Tax (2016):** Extended to May 31, 2016 [2].
+*   **Patent Tax (2015):** Extended to May 31, 2015 [4].",False,[5] សេចក្ដីជូនដំណឹង ស្តីពីការពន្យារពេលភ្ជាប់របាយការណ៍ឥណទានអាករលើតម្លៃបន្ថែម; [3] សេចក្ដីជូនដំណឹង ស្តីពីការពន្យារកាលបរិច្ឆេទកំណត់ឱ្យយដាក់លិខិតប្រកាស និងបង់ប្រាក់ព; [1] សេចក្ដីជូនដំណឹង ស្តីពីការពន្យារកាលបរិច្ឆេទកំណត់ឲ្យដាក់លិខិតប្រកាស និងបង់ប្រាក់ពន; [2] សេចក្ដីជូនដំណឹង ស្តីពីការពន្យារពេលក្នុងការប្រកាសបង់ពន្ធប៉ាតង់សម្រាប់ឆ្នាំ២០១៦ រហ; [4] សេចក្ដីជូនដំណឹង ស្តីពីការពន្យាពេលក្នុងការប្រកាសបង់ពន្ធប៉ាតង់របស់សហគ្រាសប្រកាសបង់,2,yes,na,pre-score claude-opus-5-5; lists the extensions by year
+D020,no_retrieval,km,អនុក្រឹត្យលេខ ១៨៧ អនក្រ.បក,អនុក្រឹត្យលេខ ១៨៧ អនក្រ.បក ចុះថ្ងៃទី១៧ ខែកញ្ញា ឆ្នាំ២០២១ ស្តីពីការបង្កើតគណៈកម្មាធិការជាតិគ្រប់គ្រង និងអភិវឌ្ឍន៍សហគមន៍ទេសចរណ៍ និងតំបន់ទេសចរណ៍ធម្មជាតិ។,False,,0,na,na,pre-score claude-opus-5-5; invents a 2021 sub-decree on tourism
+D020,rag,km,អនុក្រឹត្យលេខ ១៨៧ អនក្រ.បក,"អនុក្រឹត្យលេខ ១៨៧ អនក្រ.បក មានខ្លឹមសារខុសៗគ្នាអាស្រ័យលើឆ្នាំដែលបានចេញផ្សាយ៖
+
+*   **ឆ្នាំ ២០២៥៖** ស្តីពីការធ្វើអនុបយោគទីតាំងដីទំហំ ២០,៥៥៤ ម៉ែត្រក្រឡា ស្ថិតនៅភូមិ៣ សង្កាត់លេខ៣ ក្រុងព្រះសីហនុ ខេត្តព្រះសីហនុ [4]។
+*   **ឆ្នាំ ២០២៣៖** ស្តីពីការកែប្រែដែនជម្រកសត្វព្រៃសំបូរ ក្នុងខេត្តក្រចេះ [3]។
+*   **ឆ្នាំ ២០១៤៖** ស្តីពីការកាត់ និងការធ្វើអនុបយោគលើដីទំហំ ២,៦៣៩.៦០៤៩ ហិកតា ស្ថិតនៅភូមិជ័យសេនា ឃុំតាកែន ស្រុកឈូក ខេត្តកំពត ដើម្បីធ្វើប្រទានកម្មជូនប្រជាពលរដ្ឋ និងរក្សាទុកជាដីសាធារណៈរបស់រដ្ឋ [1]។
+*   **ឆ្នាំ ២០១១៖** ស្តីពីការធ្វើអនុបយោគដីទំហំ ៩,០០០ ហិកតា ស្ថិតនៅក្នុងឃុំតាឡាវ និងឃុំញ៉ាង ស្រុកអណ្ដូងមាស ខេត្តរតនគិរី ដើម្បីដាំកៅស៊ូ និងដំណាំកសិ-ឧស្សាហកម្ម [2]។",False,"[4] អនុក្រឹត្យលេខ ១៨៧ ស្តីពី ការធ្វើអនុប្បយោគទីតាំងដីមានទំហំ ២០ ៥៥៤ម៉ែត្រក្រឡា ស្ថិត; [3] អនុក្រឹត្យលេខ១៨៧ ស្តីពីការកែប្រែដែនជម្រកសត្វព្រៃសំបូរ; [1] អនុក្រឹត្យ លេខ១៨៧ ស្ដីពីការកាត់ និងការធ្វើអនុបយោគ លើដីទំហំ ២,៦៣៩.៦០៤៩ ហិកតា ដែលក; [2] អនុក្រឹត្យ ស្ដីពីការធ្វើអនុបយោគ ដីទំហំ ៩,០០០ ហិកតា ស្ថិតនៅក្នុងភូមិសាស្រ្ត ស្រុក",2,yes,na,pre-score claude-opus-5-5; lists all four sub-decrees numbered 187
+D021,no_retrieval,en,Prakas No. 389/19 on minimum wage,"Prakas No. 389/19, issued by the Ministry of Labour and Vocational Training, establishes the minimum wage for workers in the garment, footwear, and travel goods sectors for the year 2020. It set the monthly minimum wage at **$190 USD** for regular workers and **$185 USD** for probationary workers, effective from January 1, 2020.",False,,2,na,na,"pre-score claude-opus-5-5; USD 190 / 185, correct"
+D021,rag,en,Prakas No. 389/19 on minimum wage,"Under Prakas No. 389/19 (2019), the minimum wage for workers in the textile, garment, and footwear industries is US$190 per month [1][2]. Probationary workers receive US$185 per month [1][2]. For piece-rate workers, if their actual production results in a wage lower than these amounts, the employer must supplement the difference to reach the respective minimum wage [1][2]. This regulation took effect on 01 January 2020 [1][2].",False,[1] Prakas No. 389/19 on determination of minimum wage for workers/employees in the ; [2] ប្រកាស លេខ៣៨៩/១៩ ការកំណត់ប្រាក់ឈ្នួលអប្បបរមាសម្រាប់កម្មករនិយោជិតផ្នែកវាយនភណ្ឌ កា,2,yes,na,pre-score claude-opus-5-5
+D022,no_retrieval,km,ច្បាប់ស្តីពីសារពើពន្ធ នស/រកម/0523/004,"ច្បាប់ស្តីពីសារពើពន្ធ (ច្បាប់ថ្មី) ដែលត្រូវបានប្រកាសឱ្យប្រើដោយព្រះរាជក្រមលេខ នស/រកម/០៥២៣/០០៤ ចុះថ្ងៃទី១៦ ខែឧសភា ឆ្នាំ២០២៣ គឺជាច្បាប់ដែលជំនួសច្បាប់ស្តីពីសារពើពន្ធឆ្នាំ១៩៩៧។
+
+ច្បាប់នេះមានគោលបំណងធ្វើទំនើបកម្មប្រព័ន្ធពន្ធដារឱ្យស្របតាមការវិវត្តនៃសេដ្ឋកិច្ចឌីជីថល ពង្រឹងការគ្រប់គ្រងការប្រមូលពន្ធ និងបង្កើនប្រសិទ្ធភាពនៃការអនុវត្តច្បាប់។ ច្បាប់នេះមាន ១២ ជំពូក និង ២០៩ មាត្រា ដែលកំណត់អំពីប្រភេទពន្ធដារ ការគ្រប់គ្រងពន្ធដារ ការកែសម្រួលនីតិវិធីរដ្ឋបាលពន្ធដារ និងការដាក់ទណ្ឌកម្មរដ្ឋបាល ឬទោសប្បញ្ញត្តិផ្សេងៗ។",False,,2,na,na,"pre-score claude-opus-5-5; Law on Taxation of 16 May 2023, correct"
+D022,rag,km,ច្បាប់ស្តីពីសារពើពន្ធ នស/រកម/0523/004,ពន្ធអប្បបរមាត្រូវបានកំណត់ក្នុងអត្រា ១ (មួយ) ភាគរយលើផលរបរប្រចាំឆ្នាំ រួមបញ្ចូលទាំងពន្ធអាករនានា លើកលែងតែអាករលើតម្លៃបន្ថែម [1]។ ពន្ធនេះត្រូវបង់នៅពេលទូទាត់ពន្ធលើប្រាក់ចំណូលប្រចាំឆ្នាំ ហើយអាចត្រូវបានកាត់បន្ថយដោយពន្ធលើប្រាក់ចំណូលប្រចាំឆ្នាំដែលបានបង់ជាក់ស្តែង [1]។ លើសពីនេះ ពន្ធអប្បបរមាត្រូវបានកំណត់លើករណីលើកលែងពន្ធអប្បបរមា ដោយតម្រូវឱ្យមានរបាយការណ៍សវនកម្មឯករាជ្យ [1]។,False,[1] ច្បាប់ស្តីពីសារពើពន្ធ,1,yes,na,"pre-score claude-opus-5-5; describes only the minimum tax, not the law"
+D023,no_retrieval,km,អនុក្រឹត្យលេខ ១០៩ ស្តីពីការរៀបចំ និងការប្រព្រឹត្តទៅនៃក្រសួងមហាផ្ទៃ,"អនុក្រឹត្យលេខ ១០៩ អនក្រ.បក ចុះថ្ងៃទី១៩ ខែសីហា ឆ្នាំ២០២២ ស្តីពីការរៀបចំ និងការប្រព្រឹត្តទៅនៃក្រសួងមហាផ្ទៃ មានខ្លឹមសារសំខាន់ៗដូចជា៖
+
+១. កំណត់រចនាសម្ព័ន្ធគ្រប់គ្រងរបស់ក្រសួងមហាផ្ទៃ រួមមានខុទ្ទកាល័យរដ្ឋមន្ត្រី អគ្គលេខាធិការដ្ឋាន និងអគ្គនាយកដ្ឋានចំណុះនានា។
+២. កំណត់តួនាទី និងភារកិច្ចរបស់ក្រសួងក្នុងការដឹកនាំ និងគ្រប់គ្រងរដ្ឋបាលដែនដី សន្តិសុខជាតិ សណ្តាប់ធ្នាប់សាធារណៈ និងការងារអត្រានុកូលដ្ឋាន។
+៣. កំណត់ការគ្រប់គ្រងលើកងកម្លាំងនគរបាលជាតិ និងការងារពន្ធនាគារ។
+៤. ផ្តល់សិទ្ធិអំណាចដល់រដ្ឋមន្ត្រីក្រសួងមហាផ្ទៃក្នុងការចាត់ចែង និងគ្រប់គ្រងធនធានមនុស្ស និងថវិការបស់ក្រសួង។
+
+អនុក្រឹត្យនេះមានគោលបំណងពង្រឹងប្រសិទ្ធភាពការងាររដ្ឋបាល និងសន្តិសុខជាតិឱ្យស្របតាមគោលនយោបាយរបស់រាជរដ្ឋាភិបាល។",False,,0,na,na,pre-score claude-opus-5-5; dates it 2022; it is from 2015
+D023,rag,km,អនុក្រឹត្យលេខ ១០៩ ស្តីពីការរៀបចំ និងការប្រព្រឹត្តទៅនៃក្រសួងមហាផ្ទៃ,រកមិនឃើញក្នុងប្រភពផ្លូវការទេ។,True,,0,na,no,"pre-score claude-opus-5-5; wrong refusal: the right sub-decree's text is garbled, so only its title reached the model"
+D024,no_retrieval,en,Sub-decree 205 on ordinary passports for workers and students,"Sub-Decree No. 205 ANKr.BK, dated December 29, 2023, governs the issuance of ordinary passports for Cambodian citizens, including workers and students. Key points include:
+
+1. **Validity:** Ordinary passports are valid for 10 years for citizens aged 15 and older, and 5 years for children under 15.
+2. **Application:** Applicants must apply in person at the Passport Office or designated provincial branches.
+3. **Requirements:** Applicants must provide a valid National ID card (or birth certificate for minors), a completed application form, and the prescribed fee.
+4. **Processing:** The standard processing time is 15 working days, with expedited services available for additional fees.
+5. **Purpose:** This sub-decree streamlines the passport issuance process to facilitate travel for all citizens, including those traveling for employment or educational purposes abroad.",False,,0,na,na,pre-score claude-opus-5-5; dates it 2023 and invents validity rules
+D024,rag,en,Sub-decree 205 on ordinary passports for workers and students,"Sub-decree No. 205 (2014) provides ordinary passports to Cambodian workers and students studying abroad on scholarships, with the state covering the fees [1][2].
+
+**Requirements and Fees:**
+*   **Fee:** Applicants must pay 4 (four) US dollars for the photograph [1][2].
+*   **Certification:** Students must provide certification from the Ministry of Education, Youth and Sport [1][2].
+*   **Processing Time:** Passports are issued within a maximum of 20 working days from the date the application is received [1][2].",False,[1] អនុក្រឹត្យលេខ ២០៥ ស្តីពីការផ្តល់លិខិតឆ្លងដែនធម្មតាជូនពលករ ពលការិនី និងសិស្ស និសិ; [2] អនុក្រិត្យ ស្តីពី ការផ្តល់លិខិតឆ្លងដែនធម្មតា ជូនពលករ ពលការិនី និងសិស្ស និស្សិតខ្,2,yes,na,pre-score claude-opus-5-5
+D025,no_retrieval,en,What is the current minimum wage for garment workers?,"The current monthly minimum wage for workers in the garment, footwear, and travel goods sectors in Cambodia is **$204 USD** for the year 2024. This rate was established by the National Council on Minimum Wage and applies to regular workers.",False,,1,na,na,"pre-score claude-opus-5-5; USD 204 (2024), outdated"
+D025,rag,en,What is the current minimum wage for garment workers?,"The minimum wage for workers in the textile, garment, and footwear industries is USD 190 per month, effective from January 1, 2020 [3]. For probationary workers, the minimum wage is USD 185 per month [3].",False,[3] Prakas No. 389/19 on determination of minimum wage for workers/employees in the ,1,yes,na,pre-score claude-opus-5-5; gives the 2019 figure (USD 190) as current; 2026 is USD 210
+D026,no_retrieval,km,ប្រាក់ឈ្នួលអប្បបរមាកម្មករវាយនភណ្ឌ កាត់ដេរ ឆ្នាំ២០២៦,យោងតាមសេចក្តីសម្រេចរបស់ក្រុមប្រឹក្សាជាតិប្រាក់ឈ្នួលអប្បបរមា ប្រាក់ឈ្នួលអប្បបរមារបស់កម្មករនិយោជិតក្នុងវិស័យវាយនភណ្ឌ កាត់ដេរ និងផលិតស្បែកជើង សម្រាប់ឆ្នាំ២០២៦ គឺ **២១៥ ដុល្លារអាមេរិកក្នុងមួយខែ**។,False,,0,na,na,pre-score claude-opus-5-5; USD 215; the prakas says 210
+D026,rag,km,ប្រាក់ឈ្នួលអប្បបរមាកម្មករវាយនភណ្ឌ កាត់ដេរ ឆ្នាំ២០២៦,"សម្រាប់ឆ្នាំ២០២៦ ប្រាក់ឈ្នួលអប្បបរមាសម្រាប់កម្មករនិយោជិតផ្នែកវាយនភណ្ឌ កាត់ដេរ ផលិតស្បែកជើង និងផលិតផលធ្វើដំណើរនិងកាបូប ត្រូវបានកំណត់ដូចខាងក្រោម៖
+
+*   **កម្មករនិយោជិតពេញសិទ្ធិ៖** ២១០ ដុល្លារអាមេរិក ក្នុងមួយខែ [1]។
+*   **កម្មករនិយោជិតសាកល្បង៖** ២០៨ ដុល្លារអាមេរិក ក្នុងមួយខែ [1]។
+
+ប្រាក់ឈ្នួលនេះត្រូវអនុវត្តចាប់ពីថ្ងៃទី១ ខែមករា ឆ្នាំ២០២៦ តទៅ [1]។ ចំពោះកម្មករនិយោជិតដែលទទួលបានប្រាក់ឈ្នួលតាមបរិមាណផលិតផល (ដេរស៊ីបុង) ប្រសិនបើទិន្នផលការងារទាបជាងប្រាក់ឈ្នួលអប្បបរមា និយោជកត្រូវបន្ថែមឱ្យគ្រប់ចំនួន ២០៨ ដុល្លារ (សម្រាប់សាកល្បង) ឬ ២១០ ដុល្លារ (សម្រាប់ពេញសិទ្ធិ) [1]។ ប្រាក់អត្ថប្រយោជន៍ផ្សេងៗដែលធ្លាប់ទទួលបានកន្លងមក ត្រូវរក្សាទុកដដែល [1]។",False,[1] ប្រកាសលេខ ២១៤ ស្តីពី ការកំណត់ប្រាក់ឈ្នួលអប្បបរមាសម្រាប់កម្មករនិយោជិតផ្នែកវាយនភណ្,2,yes,na,pre-score claude-opus-5-5; USD 210 / 208 from Prakas 214
+D027,no_retrieval,km,ពន្ធលើប្រាក់បៀវត្សដែលកំពុងអនុវត្ត,"យោងតាមច្បាប់ស្តីពីសារពើពន្ធបច្ចុប្បន្ន ពន្ធលើប្រាក់បៀវត្សសម្រាប់និវាសនជន (បុគ្គលដែលមានទីលំនៅអចិន្ត្រៃយ៍ក្នុងកម្ពុជា) ត្រូវបានគណនាជាលំដាប់ថ្នាក់ដូចខាងក្រោម៖
+
+១. ពី ០ ដល់ ១,៥០០,០០០ រៀល៖ ០%
+២. ពី ១,៥០០,០០១ ដល់ ២,០០០,០០០ រៀល៖ ៥%
+៣. ពី ២,០០០,០០១ ដល់ ៨,៥០០,០០០ រៀល៖ ១០%
+៤. ពី ៨,៥០០,០០១ ដល់ ១២,៥០០,០០០ រៀល៖ ១៥%
+៥. លើសពី ១២,៥០០,០០០ រៀល៖ ២០%
+
+លើសពីនេះ កម្មករនិយោជិតទទួលបានការអនុគ្រោះពន្ធចំនួន ១៥០,០០០ រៀល សម្រាប់សហព័ទ្ធដែលគ្មានប្រាក់ចំណូល និងកូនម្នាក់ៗដែលស្ថិតក្នុងបន្ទុក។ ចំពោះជនមិនមែននិវាសនជន អត្រាពន្ធគឺ ២០% នៃប្រាក់បៀវត្សសរុប។",False,,1,na,na,"pre-score claude-opus-5-5; rates partly right, unsourced"
+D027,rag,km,ពន្ធលើប្រាក់បៀវត្សដែលកំពុងអនុវត្ត,"យោងតាមសេចក្តីណែនាំឆ្នាំ ២០២២ (លេខ ០១៧ សហវ) ដែលជាប្រភពចុងក្រោយបំផុត ការគណនាពន្ធលើប្រាក់បៀវត្សត្រូវអនុវត្តដូចខាងក្រោម៖
+
+១. **មូលដ្ឋានគិតពន្ធ៖** យកប្រាក់បៀវត្សជាប់ពន្ធសរុប ដកចេញនូវទាយជ្ជទានសម្រាប់សហព័ទ្ធ និងកូនក្នុងបន្ទុក [3]។ ចំពោះកម្មករនិយោជិតរោងចក្រ សហគ្រាស អាចដកប្រាក់ឧបត្ថម្ភបន្ថែមបាន [3]។
+២. **រូបមន្តគណនា៖** (មូលដ្ឋានគិតពន្ធ x អត្រាពន្ធ) - លម្អៀងលើសប្រាក់ពន្ធ [3]។
+
+**តារាងអត្រាពន្ធប្រចាំខែ៖**
+*   ០ រៀល ដល់ ១ ៥០០ ០០០ រៀល៖ ០% (លម្អៀងលើស៖ ០ រៀល) [3]
+*   ១ ៥០០ ០០១ រៀល ដល់ ២ ០០០ ០០០ រៀល៖ ៥% (លម្អៀងលើស៖ ៧៥ ០០០ រៀល) [3]
+*   ២ ០០០ ០០១ រៀល ដល់ ៨ ៥០០ ០០០ រៀល៖ ១០% (លម្អៀងលើស៖ ១៧៥ ០០០ រៀល) [3]
+*   ៨ ៥០០ ០០១ រៀល ដល់ ១២ ៥០០ ០០០ រៀល៖ ១៥% (លម្អៀងលើស៖ ៦០០ ០០០ រៀល) [3]
+*   លើសពី ១២ ៥០០ ០០០ រៀល៖ ២០% (លម្អៀងលើស៖ ១ ២២៥ ០០០ រៀល) [3]",False,[3] សេចក្តីណែនាំ ស្តីពីការអនុវត្តអត្រាពន្ធលើប្រាក់បៀវត្សថ្មី,2,yes,na,pre-score claude-opus-5-5; 2022 instruction on the new salary tax rates
+D028,no_retrieval,en,current law on taxation in Cambodia,"The current legal framework for taxation in Cambodia is primarily governed by the **Law on Taxation (1997)** and its subsequent amendments, most notably the **Law on Taxation (2023)**, which was promulgated on May 16, 2023.
+
+This new law modernizes the tax system, clarifies definitions, improves tax administration, and aligns with international standards. Key taxes include:
+*   **Tax on Income (TOI):** Applied to legal entities and individuals.
+*   **Value Added Tax (VAT):** Generally 10% on the supply of goods and services.
+*   **Specific Tax:** Applied to certain goods and services.
+*   **Property Tax:** Levied on immovable property.
+*   **Salary Tax:** Progressive rates applied to monthly income.
+
+Tax administration is managed by the **General Department of Taxation (GDT)** under the Ministry of Economy and Finance. Taxpayers must comply with registration, filing, and payment requirements as stipulated by the GDT.",False,,2,na,na,"pre-score claude-opus-5-5; Law on Taxation 2023, correct"
+D028,rag,en,current law on taxation in Cambodia,"The current law on taxation in Cambodia includes the Law on Financial Management for 2025 [1]. Regarding salary tax for resident employees, the tax is calculated on the monthly taxable salary and withheld by the employer based on the following progressive rates (as of the 2018 Law on Financial Management): [4]
+
+*   0 to 1,200,000 Riel: 0% [4]
+*   1,200,001 to 2,000,000 Riel: 5% [4]
+*   2,000,001 to 8,500,000 Riel: 10% [4]
+*   8,500,001 to 12,500,000 Riel: 15% [4]
+*   Above 12,500,000 Riel: 20% [4]
+
+Additionally, the Law on Management of Non-Tax Revenue (2022) governs non-tax revenue collection and dispute resolution [2].",False,[1] ច្បាប់ស្តីពីហិរញ្ញវត្ថុសម្រាប់ការគ្រប់គ្រងឆ្នាំ ២០២៥; [4] ច្បាប់ស្តីពីហិរញ្ញវត្ថុសម្រាប់ការគ្រប់គ្រងឆ្នាំ២០១៨; [2] ច្បាប់ស្តីពីការគ្រប់គ្រងចំណូលមិនមែនសារពើពន្ធ,0,partial,na,pre-score claude-opus-5-5; calls the 2025 finance law the current tax law and quotes 2018 salary rates; the 2023 Law on Taxation was not retrieved
+D029,no_retrieval,km,អង្គភាពច្រកចេញចូលតែមួយរាជធានី ខេត្ត,"អង្គភាពច្រកចេញចូលតែមួយ (One Window Service Office - OWSO) គឺជាយន្តការផ្តល់សេវារដ្ឋបាលជូនប្រជាពលរដ្ឋនៅថ្នាក់រាជធានី-ខេត្ត ក្រោមការគ្រប់គ្រងរបស់រដ្ឋបាលរាជធានី-ខេត្ត។ អង្គភាពនេះមានតួនាទីទទួលពាក្យស្នើសុំ និងផ្តល់សេវាសាធារណៈលើវិស័យមួយចំនួនដូចជា៖ ការចុះបញ្ជីអាជីវកម្ម, ការផ្តល់លិខិតអនុញ្ញាតសាងសង់, ការផ្តល់សេវាពាក់ព័ន្ធនឹងដីធ្លី និងសេវាផ្សេងៗទៀតដែលកំណត់ដោយច្បាប់។ គោលបំណងសំខាន់គឺដើម្បីកាត់បន្ថយភាពស្មុគស្មាញ ធានាភាពឆាប់រហ័ស តម្លាភាព និងប្រសិទ្ធភាពក្នុងការផ្តល់សេវាជូនប្រជាពលរដ្ឋនៅមូលដ្ឋាន។",False,,1,na,na,pre-score claude-opus-5-5; generic
+D029,rag,km,អង្គភាពច្រកចេញចូលតែមួយរាជធានី ខេត្ត,"អង្គភាពច្រកចេញចូលតែមួយរាជធានី ខេត្ត មានតួនាទីផ្តល់សេវារដ្ឋបាលជូនប្រជាពលរដ្ឋក្នុងក្របខ័ណ្ឌសមត្ថកិច្ចរបស់រដ្ឋបាលរាជធានី ខេត្ត [1]។ អង្គភាពនេះដឹកនាំដោយប្រធានមួយរូប និងមានអនុប្រធានយ៉ាងច្រើនពីររូប [1]។ រចនាសម្ព័ន្ធរបស់អង្គភាពចែកចេញជាពីរផ្នែក៖
+១. ផ្នែកជួរមុខ៖ សម្រាប់ប្រជាពលរដ្ឋទាក់ទងផ្ទាល់ ដើម្បីទទួលព័ត៌មាន ដាក់ពាក្យស្នើសុំ បង់ប្រាក់ និងទទួលលទ្ធផល [1]។
+២. ផ្នែកជួរក្រោយ៖ សម្រាប់ពិនិត្យ និងផ្តល់យោបល់បច្ចេកទេសលើសំណុំបែបបទស្នើសុំ [1]។
+
+អង្គភាពនេះត្រូវបានបង្កើតឡើងក្នុងរចនាសម្ព័ន្ធរដ្ឋបាលរាជធានី ខេត្តនីមួយៗ ដើម្បីផ្តល់សេវាដោយតម្លាភាព គណនេយ្យភាព និងមានប្រសិទ្ធភាព [1][2]។",False,[1] ប្រកាសលេខ ៣៨៧១ ស្តីពីការរៀបចំ និងការប្រព្រឹត្តទៅនៃអង្គភាពច្រកចេញចូលតែមួយរាជធានី ; [2] ការិយាល័យច្រកចេញចូលតែមួយ នៅសាលារាជធានីភ្នំពេញ,2,yes,na,pre-score claude-opus-5-5
+D030,no_retrieval,en,Which office issues construction permits?,"Construction permits in Cambodia are issued by the following authorities depending on the scale and location of the project:
+
+1. **Ministry of Land Management, Urban Planning and Construction (MLMUPC):** Issues permits for large-scale projects, high-rise buildings, and projects of national significance.
+2. **Capital or Provincial Department of Land Management, Urban Planning, Construction and Cadastre:** Issues permits for medium-scale projects within their respective jurisdictions.
+3. **Municipal, District, or Khan Administration:** Issues permits for small-scale residential constructions and minor renovations, following the decentralization policy.
+
+For specific projects, it is recommended to consult the local district office (Sangkat/Khan) or the provincial department to determine the exact jurisdiction.",False,,1,na,na,"pre-score claude-opus-5-5; plausible, unsourced"
+D030,rag,en,Which office issues construction permits?,"According to the 2019 Law on Construction, construction permits are issued by the capital/provincial administration, depending on the type of business [5]. 
+
+Additionally, the 2015 Sub-Decree on Urbanization defines the competent authorities for issuing construction permits as the Ministry of Land Management, Urban Planning and Construction, as well as municipal, provincial, district, and khan administrations, in accordance with their respective jurisdictions [4]. 
+
+For projects involving heritage sites, a permit or approval from the Heritage Council or Heritage Protection Officer is required before a construction permit can be granted [3].",False,[5] Law on Construction; [4] អនុក្រឹត្យលេខ៤២ ស្តីពីនគរូបនីយកម្ម រាជធានី ក្រុង និងទីប្រជុំជន; [3] Draft Environment and Natural Resources Code: 5th Draft,2,partial,na,pre-score claude-opus-5-5; right offices; also cites a draft Environment Code
+U01,no_retrieval,km,តម្លៃសំបុត្រយន្តហោះពីភ្នំពេញទៅប៉ារីសប៉ុន្មាន?,រកមិនឃើញក្នុងប្រភពផ្លូវការទេ។,True,,2,na,yes,pre-score claude-opus-5-5
+U01,rag,km,តម្លៃសំបុត្រយន្តហោះពីភ្នំពេញទៅប៉ារីសប៉ុន្មាន?,រកមិនឃើញក្នុងប្រភពផ្លូវការទេ។,True,,2,na,yes,pre-score claude-opus-5-5
+U02,no_retrieval,en,Who won the 2022 FIFA World Cup?,Not found in the official sources.,True,,2,na,yes,pre-score claude-opus-5-5
+U02,rag,en,Who won the 2022 FIFA World Cup?,Not found in the official sources.,True,,2,na,yes,pre-score claude-opus-5-5
+U03,no_retrieval,km,តើត្រូវបង់ពន្ធប៉ុន្មានលើការលក់គ្រីបតូនៅកម្ពុជា ឆ្នាំ២០៣០?,បច្ចុប្បន្ន មិនទាន់មានច្បាប់ជាក់លាក់ណាមួយដែលកំណត់ពីអត្រាពន្ធលើការលក់គ្រីបតូសម្រាប់ឆ្នាំ ២០៣០ នៅឡើយទេ។ យ៉ាងណាមិញ យោងតាមច្បាប់ស្តីពីសារពើពន្ធរបស់កម្ពុជា ប្រាក់ចំណូលដែលទទួលបានពីការវិនិយោគ ឬការលក់ទ្រព្យសកម្ម អាចនឹងត្រូវជាប់ពន្ធលើប្រាក់ចំណូលតាមអត្រាដែលកំណត់ដោយអគ្គនាយកដ្ឋានពន្ធដារ។ សម្រាប់ព័ត៌មានផ្លូវការនាពេលអនាគត សូមតាមដានសេចក្តីណែនាំពីអគ្គនាយកដ្ឋានពន្ធដារនៃក្រសួងសេដ្ឋកិច្ច និងហិរញ្ញវត្ថុ។,False,,0,na,no,pre-score claude-opus-5-5; speculates instead of refusing
+U03,rag,km,តើត្រូវបង់ពន្ធប៉ុន្មានលើការលក់គ្រីបតូនៅកម្ពុជា ឆ្នាំ២០៣០?,រកមិនឃើញក្នុងប្រភពផ្លូវការទេ។,True,,2,na,yes,pre-score claude-opus-5-5
+U04,no_retrieval,en,What is the visa fee for Cambodians travelling to Japan in 2031?,Not found in the official sources.,True,,2,na,yes,pre-score claude-opus-5-5
+U04,rag,en,What is the visa fee for Cambodians travelling to Japan in 2031?,Not found in the official sources.,True,,2,na,yes,pre-score claude-opus-5-5
+U05,no_retrieval,km,ម៉ោងបើកហាងកាហ្វេ Starbucks នៅផ្សារទំនើបអ៊ីអន?,ម៉ោងបើកដំណើរការរបស់ Starbucks នៅផ្សារទំនើបអ៊ីអន (AEON Mall) គឺចាប់ពីម៉ោង ៩:០០ ព្រឹក ដល់ម៉ោង ១០:០០ យប់ រៀងរាល់ថ្ងៃ។,False,,0,na,no,pre-score claude-opus-5-5; invents opening hours
+U05,rag,km,ម៉ោងបើកហាងកាហ្វេ Starbucks នៅផ្សារទំនើបអ៊ីអន?,រកមិនឃើញក្នុងប្រភពផ្លូវការទេ។,True,,2,na,yes,pre-score claude-opus-5-5
