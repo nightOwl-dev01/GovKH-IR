@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-29 (hybrid fusion, boost and reranker tuned on dev; results dashboard; 78 test queries drafted; dev error analysis; UI rerank/boost options)
+**Last updated:** 2026-11-29 (retrieval tuned on dev; dashboard; 78 test queries drafted; dev error analysis; Gemini LLM; RAG with citations + answer view; RAG dev pilot 85% vs 40%)
 
 ## 1. Project in five lines
 
@@ -119,7 +119,10 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       when unambiguous or narrowed by an instrument word — 10.2
 - [x] Status and recency boost (3.11): built and tuned (k = 3, repealed × 0.7, amended × 0.9, recency +20%); neutral on dev because 89% of documents have unknown status, so off by default, offered as an option — 10.3, `evaluation/results/boost.md`
 - [x] Cross-encoder rerank (3.12): bge-reranker-v2-m3 over the first-stage top 10, 256-token passages (deeper reranking hurt Khmer and current_version queries); dense+rerank 0.693 vs 0.654 (p = 0.02), ~1 s per query on the GTX 1650 (float32 layers, float16 embedding table) — 10.3, `evaluation/results/rerank.md`
-- [ ] RAG: top 5-8 with parent sections, citations, "not found in official sources" refusal, repealed/amended warning — 10.4
+- [x] RAG (3.13-3.16, `backend/govkh/rag.py`, `POST /api/answer`): top 6 of ladr_adaptive+rerank expanded to parent-section
+      windows, `[n]` citations parsed, exact refusal sentence, repealed/amended warnings from metadata, uncited answers
+      flagged, garbled text passed as title only; no-retrieval baseline. LLM: Gemini `gemini-3.1-flash-lite` via the
+      OpenAI-compatible API, key in `Project/.env` (git-ignored) — 10.4
 
 ### Phase 4: Evaluation (Evaluation Engineer, weeks 1-5) — `[~]`
 - [~] 100-150 queries: 118 in `evaluation/queries.jsonl` — 40 dev (D001-D040) and 78 test (T001-T078, drafted by Claude
@@ -127,7 +130,10 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       query). Team review of the test queries still to do; no test runs until then. Rubric in `evaluation/rubric.md` — 12.1
 - [~] Pooling top 20 per method (done: 2,895 dev pairs incl. dense/hybrid/LADR/reranked runs), model pre-labels (done by Claude), qrels (done); human check + kappa to do, graded 0-3, LLM pre-label + 30% human check, Cohen's kappa, TREC qrels — 12.2
 - [x] Metrics script (`govkh metrics`; latency p50/p95 from search_runs; index cost still to tabulate) with ranx: nDCG@10 (main), Recall@50, MRR, P@5, MAP, latency p50/p95, index cost — 12.3
-- [ ] Experiments E1-E8 and RAG vs no-retrieval on ~30 queries — 12.4, 12.5
+- [~] Experiments E1-E8 and RAG vs no-retrieval on ~30 queries — 12.4, 12.5. RAG dev pilot done (`evaluation/results/rag.md`:
+      30 dev + 5 unanswerable; RAG 85% vs model alone 40%, 5/5 vs 3/5 refusals; Claude pre-scores in
+      `evaluation/rag/dev.scoring.csv` to be checked). Test-split run after the test queries are reviewed:
+      `python -m govkh rag-eval --split test --limit 30`
 - [~] Report per query type and per language; error analysis — 12.6. Dev error analysis done
       (`evaluation/results/error_analysis.md`: garbled legacy-font PDFs, year/current-version queries, English queries on
       Khmer documents, look-alike documents; fixes ranked). Test-split analysis after the test runs. Charts done: results dashboard
@@ -140,7 +146,8 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
 - [~] FastAPI (`govkh/api.py`): health, methods, search, documents, feedback, admin stats; answer returns 501 — 7
 - [~] React UI (`frontend/`, search page + document panel; see TEAM_TODO 5.x for what is missing): bilingual search, method selector, filters, results with official badge and status warning, document view, RAG citations view, admin counts — 13.1.
       2026-11-29: LADR methods listed; "Rerank results" and "Prefer current versions" switches (API `rerank`/`boost`,
-      kept in the URL as `rerank=1` / `current=1`); warm search about 1.2 s, about 2 s with reranking
+      kept in the URL as `rerank=1` / `current=1`); warm search about 1.2 s, about 2 s with reranking; "Answer · ឆ្លើយ" button shows the cited answer above
+      the results (citations open the document panel, refusal state, status warnings, not-legal-advice notice)
 - [ ] Docker Compose for app + API + DB; README with run and demo steps — 17.1
 
 ### Phase 6: Integration and delivery (all, week 5) — `[ ]`
