@@ -6,6 +6,20 @@ from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parent.parent
 PROJECT = BACKEND.parent
+
+
+def _load_env(path: Path) -> None:
+    """KEY=VALUE lines from a git-ignored .env file; variables already set in the environment win."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip().removeprefix("export ").strip(), value.strip().strip("'\""))
+
+
+_load_env(PROJECT / ".env")
 CRAWL_DATA = Path(os.environ.get("GOVKH_CRAWL_DATA", PROJECT / "crawler" / "data"))
 DATA = Path(os.environ.get("GOVKH_DATA", BACKEND / "data"))
 OCR_DIR = DATA / "ocr"
@@ -23,7 +37,15 @@ RERANK_MODEL = os.environ.get("GOVKH_RERANK_MODEL", "BAAI/bge-reranker-v2-m3")
 # the CPU and keep the GPU for the reranker: GOVKH_EMBED_DEVICE=cpu
 EMBED_DEVICE = os.environ.get("GOVKH_EMBED_DEVICE", "")
 RERANK_DEVICE = os.environ.get("GOVKH_RERANK_DEVICE", "")
-LLM_MODEL = os.environ.get("GOVKH_LLM_MODEL", "gpt-4.1-mini")
+# Language model for enrichment, labelling and RAG, through an OpenAI-compatible API. With GEMINI_API_KEY set (in
+# Project/.env) it is Gemini's OpenAI-compatible endpoint; GOVKH_LLM_BASE_URL / GOVKH_LLM_API_KEY point it elsewhere.
+_GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+LLM_BASE_URL = os.environ.get("GOVKH_LLM_BASE_URL", _GEMINI_URL if os.environ.get("GEMINI_API_KEY") else "")
+LLM_API_KEY = os.environ.get("GOVKH_LLM_API_KEY") or (
+    os.environ.get("GEMINI_API_KEY", "") if LLM_BASE_URL == _GEMINI_URL else os.environ.get("OPENAI_API_KEY", ""))
+# gemini-3.1-flash-lite: answers Khmer and English with citations and refuses correctly in 1-3 s; 3.5/3.8-flash were as good
+# but took 30-650 s on this key, and gemini-2.5-flash returns 404 on the OpenAI-compatible endpoint (2026-11-29 smoke test).
+LLM_MODEL = os.environ.get("GOVKH_LLM_MODEL", "gemini-3.1-flash-lite" if LLM_BASE_URL == _GEMINI_URL else "gpt-4.1-mini")
 
 # Chunking (proposal 8.5)
 CHILD_TARGET_TOKENS = 400

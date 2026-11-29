@@ -189,9 +189,9 @@ Use only what the text states. Do not guess."""
 
 def llm(con, limit: int | None = None) -> Counter:
     """Fill title / number / date / subtype for file documents the rules could not describe."""
-    from openai import OpenAI
+    from .llm import client as llm_client
     from concurrent.futures import ThreadPoolExecutor
-    client = OpenAI()
+    client = llm_client()
     dup_titles = {r["title"] for r in con.execute(
         "SELECT title FROM sources GROUP BY site_id, title HAVING count(*) >= 4").fetchall()}
     rows = con.execute(

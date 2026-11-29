@@ -135,8 +135,8 @@ def _prompt(q: dict, src: dict, head: str, texts: list[str]) -> str:
 
 
 def label(snapshot: str = "working", limit: int | None = None, model: str = config.LLM_MODEL, workers: int = 8) -> dict:
-    from openai import OpenAI
-    client = OpenAI()
+    from .llm import client as llm_client
+    client = llm_client()
     qs = {q["query_id"]: q for q in read_queries()}
     pools = read_pool(snapshot)
     with db.connect() as con:
