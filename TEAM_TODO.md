@@ -372,8 +372,10 @@ documented); RAG comparison; plots; error analysis; evaluation section of the re
 - [~] **5.8 Document view:** extracted text with page / article references, metadata panel, related documents
       (amended by, repealed by, translation), link to the original file.
       🟡 Side panel with page text, OCR note, metadata, related documents (clickable) and the original file link. No article navigation yet.
-- [ ] **5.9 Answer view:** RAG answer with numbered citations that open the cited chunk; "not found in official sources"
+- [x] **5.9 Answer view:** RAG answer with numbered citations that open the cited chunk; "not found in official sources"
       state; status warnings; the notice "information with sources, not legal advice".
+      ✅ "Answer · ឆ្លើយ" on the search page (2026-11-29). Citations open the document panel scrolled to the cited chunk,
+      highlighted, with its article, section and page (`GET /api/documents/{id}?chunk_id=`, 2026-11-30).
 - [x] **5.10 Feedback buttons** (relevant / not relevant) saved through `/api/feedback`.
       ✅ Yes/No on each result, saved through `/api/feedback`.
 - [ ] **5.11 Admin view:** corpus counts per institution / type / language, ingestion status, experiment summary table.

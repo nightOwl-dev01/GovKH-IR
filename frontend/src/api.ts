@@ -74,6 +74,17 @@ export type DocumentView = {
   page_count: number | null
   pages: string[]
   related: Related[]
+  // set when the document was opened from a chunk (a RAG citation): [start, end) in pages.join('\f')
+  highlight: Highlight | null
+}
+
+export type Highlight = {
+  chunk_id: number
+  start: number
+  end: number
+  page: number
+  section_title: string
+  article_number: string
 }
 
 export type SearchParams = {
@@ -116,7 +127,8 @@ export function search(p: SearchParams): Promise<SearchResponse> {
 }
 
 export const methods = () => getJson<MethodInfo[]>('/api/methods')
-export const documentView = (id: string) => getJson<DocumentView>(`/api/documents/${encodeURIComponent(id)}`)
+export const documentView = (id: string, chunkId?: number | null) =>
+  getJson<DocumentView>(`/api/documents/${encodeURIComponent(id)}${chunkId != null ? `?chunk_id=${chunkId}` : ''}`)
 
 export function sendFeedback(query: string, method: string, source_id: string, relevant: boolean) {
   return getJson<{ feedback_id: number }>('/api/feedback', {

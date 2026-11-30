@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import * as api from './api'
 import type { Answer, DocumentView, MethodInfo, Result, SearchResponse } from './api'
 
@@ -57,7 +57,7 @@ export default function App() {
   const [res, setRes] = useState<SearchResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [openDoc, setOpenDoc] = useState<string | null>(null)
+  const [openDoc, setOpenDoc] = useState<OpenDoc | null>(null) // chunk: scroll to and mark this cited passage
   const [ans, setAns] = useState<Answer | null>(null)
   const [asking, setAsking] = useState(false)
   const [askError, setAskError] = useState('')
@@ -202,7 +202,7 @@ export default function App() {
           <div className="mt-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-red-800">Could not get an answer: {askError}</div>
         )}
         {asking && <div className="mt-4 rounded border bg-white px-4 py-3 text-slate-600">Reading the top documents and writing an answer…</div>}
-        {ans && <AnswerCard a={ans} onOpen={setOpenDoc} />}
+        {ans && <AnswerCard a={ans} onOpen={(id, chunk) => setOpenDoc({ id, chunk })} />}
 
         {error && <div className="mt-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-red-800">{error}</div>}
 
@@ -223,21 +223,25 @@ export default function App() {
             )}
             <ol className="space-y-3">
               {res.results.map((r) => (
-                <ResultCard key={r.source_id} r={r} query={res.query.text} method={res.method} onOpen={() => setOpenDoc(r.source_id)} />
+                <ResultCard key={r.source_id} r={r} query={res.query.text} method={res.method} onOpen={() => setOpenDoc({ id: r.source_id })} />
               ))}
             </ol>
           </section>
         )}
       </main>
 
-      {openDoc && <DocumentPanel id={openDoc} onClose={() => setOpenDoc(null)} onOpen={setOpenDoc} />}
+      {openDoc && (
+        <DocumentPanel id={openDoc.id} chunk={openDoc.chunk} onClose={() => setOpenDoc(null)} onOpen={(id) => setOpenDoc({ id })} />
+      )}
     </div>
   )
 }
 
-function AnswerCard({ a, onOpen }: { a: Answer; onOpen: (id: string) => void }) {
+type OpenDoc = { id: string; chunk?: number | null }
+
+function AnswerCard({ a, onOpen }: { a: Answer; onOpen: (id: string, chunk: number | null) => void }) {
   const byN = new Map(a.context.map((c) => [c.n, c]))
-  // turn "[2]" into a button that opens the cited document
+  // turn "[2]" into a button that opens the cited document at the cited passage
   const parts = a.answer.split(/(\[\d+\])/g)
   return (
     <section className="mt-5 rounded-lg border border-blue-200 bg-white p-4" aria-label="Answer">
@@ -252,7 +256,7 @@ function AnswerCard({ a, onOpen }: { a: Answer; onOpen: (id: string) => void }) 
             const m = p.match(/^\[(\d+)\]$/)
             const c = m ? byN.get(Number(m[1])) : undefined
             return c ? (
-              <button key={i} type="button" onClick={() => onOpen(c.source_id)} title={c.title}
+              <button key={i} type="button" onClick={() => onOpen(c.source_id, c.chunk_id)} title={c.title}
                 className="mx-0.5 rounded bg-blue-100 px-1 text-xs font-semibold text-blue-800 hover:bg-blue-200">
                 {c.n}
               </button>
@@ -270,7 +274,7 @@ function AnswerCard({ a, onOpen }: { a: Answer; onOpen: (id: string) => void }) 
           {a.citations.map((c) => (
             <li key={c.n} className="flex items-baseline gap-2">
               <span className="font-semibold text-blue-800">[{c.n}]</span>
-              <button type="button" onClick={() => onOpen(c.source_id)} className="text-left hover:underline">
+              <button type="button" onClick={() => onOpen(c.source_id, c.chunk_id)} className="text-left hover:underline">
                 {c.title}
               </button>
               <span className="shrink-0 text-xs text-slate-500">
@@ -345,15 +349,26 @@ function ResultCard({ r, query, method, onOpen }: { r: Result; query: string; me
   )
 }
 
-function DocumentPanel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpen: (id: string) => void }) {
+function DocumentPanel({ id, chunk, onClose, onOpen }: { id: string; chunk?: number | null; onClose: () => void; onOpen: (id: string) => void }) {
   const [doc, setDoc] = useState<DocumentView | null>(null)
   const [error, setError] = useState('')
+  const mark = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     setDoc(null)
     setError('')
-    api.documentView(id).then(setDoc, (e) => setError(String(e.message ?? e)))
-  }, [id])
+    api.documentView(id, chunk).then(setDoc, (e) => setError(String(e.message ?? e)))
+  }, [id, chunk])
+
+  // bring the cited passage into view once the text is on screen
+  useEffect(() => {
+    if (doc?.highlight) mark.current?.scrollIntoView({ block: 'center' })
+  }, [doc])
+
+  const h = doc?.highlight
+  let first = true // the ref goes on the first marked piece (a passage can cross a page break)
+  const pageOffsets: number[] = []
+  doc?.pages.reduce((at, p) => (pageOffsets.push(at), at + p.length + 1), 0)
 
   return (
     <div className="fixed inset-0 z-10 flex justify-end bg-black/30" onClick={onClose}>
@@ -401,15 +416,51 @@ function DocumentPanel({ id, onClose, onOpen }: { id: string; onClose: () => voi
               </div>
             )}
 
+            {chunk != null && (
+              <p className="mt-4 rounded border border-yellow-300 bg-yellow-50 px-3 py-2 text-sm text-yellow-900">
+                {h ? (
+                  <>
+                    The cited passage is highlighted below
+                    {[h.article_number, h.section_title, doc.pages.length > 1 ? `page ${h.page}` : ''].filter(Boolean).map((x) => ` · ${x}`)}
+                    .{' '}
+                    <button type="button" onClick={() => mark.current?.scrollIntoView({ block: 'center' })} className="font-semibold underline">
+                      Go to passage
+                    </button>
+                  </>
+                ) : (
+                  'The cited passage could not be located in this text; the whole document is shown.'
+                )}
+              </p>
+            )}
+
             <div className="mt-5 space-y-4">
-              {doc.pages.map((p, i) =>
-                p.trim() ? (
+              {doc.pages.map((p, i) => {
+                if (!p.trim()) return null
+                // the part of the highlight that falls on this page, in page-local offsets
+                const a = h ? Math.max(0, h.start - pageOffsets[i]) : 0
+                const b = h ? Math.min(p.length, h.end - pageOffsets[i]) : 0
+                const marked = h != null && a < b
+                const isFirst = marked && first
+                if (marked) first = false
+                return (
                   <section key={i}>
                     {doc.pages.length > 1 && <p className="mb-1 text-xs font-semibold text-slate-500">Page {i + 1}</p>}
-                    <p className="whitespace-pre-wrap text-sm leading-7">{p}</p>
+                    <p className="whitespace-pre-wrap break-words text-sm leading-7">
+                      {marked ? (
+                        <>
+                          {p.slice(0, a)}
+                          <mark ref={isFirst ? mark : undefined} className="rounded bg-yellow-200 px-0.5 text-inherit">
+                            {p.slice(a, b)}
+                          </mark>
+                          {p.slice(b)}
+                        </>
+                      ) : (
+                        p
+                      )}
+                    </p>
                   </section>
-                ) : null,
-              )}
+                )
+              })}
             </div>
           </>
         )}

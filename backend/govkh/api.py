@@ -83,6 +83,16 @@ class Related(BaseModel):
     status: str
 
 
+class Highlight(BaseModel):
+    """Where a chunk sits in the document text: [start, end) offsets into the pages joined with form feeds."""
+    chunk_id: int
+    start: int
+    end: int
+    page: int  # 1-based page where the chunk starts
+    section_title: str
+    article_number: str
+
+
 class DocumentView(BaseModel):
     source_id: str
     title: str
@@ -104,10 +114,13 @@ class DocumentView(BaseModel):
     page_count: int | None
     pages: list[str]
     related: list[Related]
+    highlight: Highlight | None = None
 
 
 @app.get("/api/documents/{source_id}", response_model=DocumentView)
-def document(source_id: str) -> DocumentView:
+def document(source_id: str, chunk_id: int | None = None) -> DocumentView:
+    """One document with its pages and relations. With `chunk_id` (a chunk of this document, e.g. a RAG citation),
+    `highlight` gives the chunk's span so the UI can scroll to it."""
     with db.connect() as con:
         s = con.execute(
             """SELECT s.*, d.extracted_text, d.parse_status, d.ocr_used, d.ocr_confidence, d.page_count
@@ -127,13 +140,31 @@ def document(source_id: str) -> DocumentView:
                        title=others[r["other"]]["title"], doc_number=others[r["other"]]["doc_number"],
                        issue_date=others[r["other"]]["issue_date"], status=others[r["other"]]["status"])
                for r in rel if r["other"] in others]
+    text = s["extracted_text"] or ""
+    highlight = None
+    if chunk_id is not None:
+        with db.connect() as con:
+            c = con.execute(
+                """SELECT c.text, c.section_title, c.article_number FROM chunks c JOIN documents d USING (document_id)
+                   WHERE c.chunk_id = %s AND d.source_id = %s""", (chunk_id, source_id)).fetchone()
+        highlight = _locate(text, c, chunk_id) if c else None
     return DocumentView(
         source_id=s["source_id"], title=s["title"], institution=s["institution"], institution_km=s["institution_km"],
         doc_type=s["doc_type"], doc_subtype=s["doc_subtype"], doc_number=s["doc_number"], issue_date=s["issue_date"],
         status=s["status"], language=s["language"], url=s["canonical_url"], landing_url=s["landing_url"],
         is_press=s["is_press"], file_type=s["file_type"], parse_status=s["parse_status"],
         ocr_used=bool(s["ocr_used"]), ocr_confidence=s["ocr_confidence"], page_count=s["page_count"],
-        pages=(s["extracted_text"] or "").split("\f"), related=related)
+        pages=text.split("\f"), related=related, highlight=highlight)
+
+
+def _locate(text: str, c: dict, chunk_id: int) -> Highlight | None:
+    """chunk.py stores text[a:b] with form feeds turned into newlines and stripped, so the chunk is found verbatim
+    in the text with the same replacement (same length, so offsets carry over)."""
+    i = text.replace("\f", "\n").find(c["text"])
+    if i < 0:
+        return None
+    return Highlight(chunk_id=chunk_id, start=i, end=i + len(c["text"]), page=text.count("\f", 0, i) + 1,
+                     section_title=c["section_title"], article_number=c["article_number"])
 
 
 class Feedback(BaseModel):

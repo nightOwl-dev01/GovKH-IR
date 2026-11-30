@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-29 (retrieval tuned on dev; dashboard; 78 test queries drafted; dev error analysis; Gemini LLM; RAG with citations + answer view; RAG dev pilot 85% vs 40%; re-OCR of legacy-font PDFs + mojibake repair; time-aware ranking)
+**Last updated:** 2026-11-30 (RAG citations open the cited passage, highlighted; retrieval tuned on dev; dashboard; 78 test queries drafted; dev error analysis; Gemini LLM; RAG with citations + answer view; RAG dev pilot 85% vs 40%; re-OCR of legacy-font PDFs + mojibake repair; time-aware ranking)
 
 ## 1. Project in five lines
 
@@ -157,6 +157,9 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       2026-11-29: LADR methods listed; "Rerank results" and "Prefer current versions" switches (API `rerank`/`boost`,
       kept in the URL as `rerank=1` / `current=1`); warm search about 1.2 s, about 2 s with reranking; "Answer · ឆ្លើយ" button shows the cited answer above
       the results (citations open the document panel, refusal state, status warnings, not-legal-advice notice)
+      2026-11-30: a citation opens the panel scrolled to the cited chunk, highlighted (also across page breaks), with
+      article / section / page; `GET /api/documents/{id}?chunk_id=` returns the span (located verbatim: 200/200 sampled
+      chunks found). Page text wraps long unbroken runs (garbled pages no longer scroll sideways). TEAM_TODO 5.9 done
 - [ ] Docker Compose for app + API + DB; README with run and demo steps — 17.1
 
 ### Phase 6: Integration and delivery (all, week 5) — `[ ]`
