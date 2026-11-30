@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-30 (RAG citations open the cited passage, highlighted; retrieval tuned on dev; dashboard; 78 test queries drafted; dev error analysis; Gemini LLM; RAG with citations + answer view; RAG dev pilot 85% vs 40%; re-OCR of legacy-font PDFs + mojibake repair; time-aware ranking)
+**Last updated:** 2026-11-30 (public demo link via `demo.sh` + Cloudflare quick tunnel; RAG citations open the cited passage, highlighted; retrieval tuned on dev; dashboard; 78 test queries drafted; dev error analysis; Gemini LLM; RAG with citations + answer view; RAG dev pilot 85% vs 40%; re-OCR of legacy-font PDFs + mojibake repair; time-aware ranking)
 
 ## 1. Project in five lines
 
@@ -160,7 +160,12 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
       2026-11-30: a citation opens the panel scrolled to the cited chunk, highlighted (also across page breaks), with
       article / section / page; `GET /api/documents/{id}?chunk_id=` returns the span (located verbatim: 200/200 sampled
       chunks found). Page text wraps long unbroken runs (garbled pages no longer scroll sideways). TEAM_TODO 5.9 done
-- [ ] Docker Compose for app + API + DB; README with run and demo steps — 17.1
+- [~] Public demo (2026-11-30): `./demo.sh` runs the database, API, built frontend (`vite preview`) and a Cloudflare
+      quick tunnel from the laptop; tested end to end through the public link (search, cited passage, Gemini answer;
+      warm search with rerank ~3.5 s, first search ~35 s). Free hosting checked and rejected: HF free accounts get only
+      Static Spaces + 2 ZeroGPU (Gradio-only) Spaces, CPU Basic/Docker need PRO; Oracle free VM would fit but needs a card.
+      README has run and demo steps.
+- [ ] Docker Compose for app + API + DB — 17.1
 
 ### Phase 6: Integration and delivery (all, week 5) — `[ ]`
 - [ ] Freeze corpus and configs, rerun benchmark, validate provenance

@@ -104,6 +104,26 @@ $P -m govkh embed           # dense vectors
 `$P -m govkh all` runs the same steps in order. Every step is incremental: it only processes what is
 new or changed, so it is safe to stop and rerun.
 
+### 3. Run the app
+
+```bash
+cd backend && GOVKH_EMBED_DEVICE=cpu ../.venv/bin/uvicorn govkh.api:app --port 8000   # API, docs at /docs
+cd frontend && npm install && npm run dev                                           # http://localhost:5173
+```
+
+`GOVKH_EMBED_DEVICE=cpu` keeps the embedding model off the GPU so the reranker fits on a 4 GB card.
+
+### 4. Public demo link
+
+```bash
+./demo.sh     # from Project/: database, API, built frontend and a Cloudflare quick tunnel
+```
+
+It prints a `https://<random>.trycloudflare.com` link that anyone can open while the script runs; Ctrl+C stops
+everything. Needs `cloudflared` (no Cloudflare account). The link changes on every run, the laptop must stay on and
+awake, and the first search after start takes about 30 s while the dense index loads (then about 1–4 s). Visitors can
+use the "Answer" button, which spends the project's Gemini quota. Logs: `backend/data/logs/demo/`.
+
 ### Settings
 
 `backend/govkh/config.py` holds the defaults. Environment variables override them:
@@ -113,9 +133,10 @@ new or changed, so it is safe to stop and rerun.
 | `GOVKH_DSN` | `postgresql://govkh@127.0.0.1:5433/govkh` | Database |
 | `GOVKH_CRAWL_DATA` | `crawler/data` | Where the crawler wrote the corpus |
 | `GOVKH_DATA` | `backend/data` | OCR cache and indexes |
-| `GOVKH_EMBED_MODEL` | `BAAI/bge-m3` | Embedding model |
-| `GOVKH_LLM_MODEL` | `gpt-4.1-mini` | Language model for enrichment and RAG |
-| `OPENAI_API_KEY` | none | Needed only for `enrich --llm` and RAG |
+| `GOVKH_EMBED_MODEL` | `google/embeddinggemma-2` | Embedding model |
+| `GOVKH_EMBED_DEVICE` | GPU if available | Device for the query embedder (`cpu` frees the GPU for the reranker) |
+| `GOVKH_LLM_MODEL` | `gemini-3.1-flash-lite` (`gpt-4.1-mini` with an OpenAI key) | Language model for enrichment and RAG |
+| `GEMINI_API_KEY` or `GOVKH_LLM_API_KEY` | none, set in `Project/.env` | Needed only for `enrich --llm` and RAG |
 
 ## How it works
 
