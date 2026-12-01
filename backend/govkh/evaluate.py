@@ -10,6 +10,7 @@ so pooling new runs (dense, hybrid) and relabelling only costs the new pairs.
 """
 from __future__ import annotations
 
+import csv
 import json
 import re
 import threading
@@ -218,7 +219,8 @@ def label(snapshot: str = "working", limit: int | None = None, model: str = conf
 
 # --------------------------------------------------------------------------------------------- 4.9 qrels
 def qrels(snapshot: str = "working") -> dict:
-    """One grade per pair: the lowest human grade if any human labelled it (rubric: when torn, choose lower), else the model's."""
+    """One grade per pair: the team's agreed grade (`review/disagreements.csv`) if set, else the lowest human grade
+    if any human labelled it (rubric: when torn, choose lower), else the model's."""
     with db.connect() as con:
         # a hidden duplicate is the same instrument as its kept copy: its judgment counts for the kept copy
         rows = con.execute(
@@ -236,6 +238,10 @@ def qrels(snapshot: str = "working") -> dict:
         elif not (r["inherited"] and key in model):
             model[key] = r["grade"]
     final = {k: min(v) for k, v in human.items()}
+    agreed = _agreed_grades()  # team decision on overlap pairs where the two reviewers differed by 2 or more
+    for k, g in agreed.items():
+        if k in final:
+            final[k] = g
     for k, g in model.items():
         final.setdefault(k, g)
     out = _dir("qrels") / f"{snapshot}.qrels"
@@ -244,7 +250,17 @@ def qrels(snapshot: str = "working") -> dict:
     for g in final.values():
         dist[g] += 1
     return {"file": str(out.relative_to(config.PROJECT)), "pairs": len(final), "human": len(human),
-            "grades": dict(sorted(dist.items())), "queries": len({q for q, _ in final})}
+            "grades": dict(sorted(dist.items())), "queries": len({q for q, _ in final}), "agreed": len(agreed)}
+
+
+def _agreed_grades() -> dict:
+    """(query_id, source_id) -> grade from the `agreed_grade` column of the disagreement sheet, where filled in."""
+    p = config.EVAL_DIR / "review" / "disagreements.csv"
+    if not p.exists():
+        return {}
+    with p.open(encoding="utf-8-sig", newline="") as f:
+        return {(r["query_id"], r["source_id"]): int(r["agreed_grade"])
+                for r in csv.DictReader(f) if r.get("agreed_grade", "").strip()}
 
 
 # --------------------------------------------------------------------------------------------- 4.10 metrics
@@ -288,7 +304,7 @@ def metrics(snapshot: str = "working", split: str | None = "dev", runs: list[str
     lines = [f"# Evaluation results: snapshot `{snapshot}`, split `{split or 'all'}`", "",
              f"Qrels: `{qrels_p.relative_to(config.PROJECT)}`. Queries with at least one document graded >= {rel_level}: "
              f"{len(judged)} of {len(qs)} (others are excluded). nDCG@10 uses grades 0-3; the other metrics count grade "
-             f">= {rel_level} as relevant. Judgments: model pre-labels (claude-opus-5-5, from title/metadata cards), replaced by the human grade wherever a team member labelled the pair (task 4.7; lowest human grade if two did).", ""]
+             f">= {rel_level} as relevant. Judgments: model pre-labels (claude-opus-5-5, from title/metadata cards), replaced by the human grade wherever a team member labelled the pair (task 4.7; the team's agreed grade where two reviewers differed by 2 or more, else the lowest human grade if two did).", ""]
 
     def md(res: dict, title: str, n: int):
         out = [f"## {title} (n = {n})", "", "| Run | " + " | ".join(METRICS) + " |", "|---" * (len(METRICS) + 1) + "|"]

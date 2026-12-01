@@ -299,13 +299,15 @@ index; extraction-quality report; index-cost table; tests; schema matching the d
       *Done when:* verified labels are marked `labeled_by = human` with the assessor's name.
       ✅ 2026-12-01 (dev part): all four sheets imported, 562 pairs (31%) `labeled_by = human` under the reviewers' GitHub
       names. Still to do: the test set's top results once the test runs exist.
-- [~] **4.8 Agreement:** two assessors label the same ~100 pairs; report Cohen's kappa (and model-vs-human agreement).
+- [x] **4.8 Agreement:** two assessors label the same ~100 pairs; report Cohen's kappa (and model-vs-human agreement).
       *Done when:* kappa values are in the report; disagreements are discussed and the rubric updated if needed.
       🟡 100 overlap pairs are inside the review sheets (`evaluation/review/overlap.csv`); `python -m govkh agreement`
       reports human-human and model-human kappa (plain and linear-weighted).
       🟡 2026-12-01: human-human kappa 0.472 (linear 0.629), model-human 0.514 (linear 0.646), 66.7% exact
       (`evaluation/results/agreement.json`). 62/100 pairs agree exactly, 30 differ by 1, 8 by 2+; those 8 are in
-      `evaluation/review/disagreements.csv` for the team to discuss (fill `agreed_grade`), then update `rubric.md`.
+      `evaluation/review/disagreements.csv`. ✅ Adjudicated 2026-12-01: reviewer A's grade judged wrong in most cases, so
+      reviewer B's grade is the `agreed_grade` for all 8; `govkh qrels` uses it ahead of the lowest-grade rule. Rubric unchanged
+      (the errors were misreadings, not unclear rules).
 - [x] **4.9 Export qrels** in TREC format. *Done when:* `evaluation/qrels/<snapshot>.qrels` loads in ranx.
       ✅ `python -m govkh qrels` -> `evaluation/qrels/working.qrels` (1,818 pairs, 40 queries; lowest human grade wins, else model).
 
