@@ -80,3 +80,32 @@ Then discuss the overlap rows where the two grades differ by 2 or more, and upda
 was unclear.
 
 Regenerating the sheets (`python -m govkh review-sheets`) overwrites them, so only do it before anyone has started.
+
+## Test query review (task 4.2-4.3)
+
+Sheet: `evaluation/review/test_queries.csv` (78 queries, T001-T078; open in LibreOffice or Google Sheets as UTF-8 CSV).
+Claude drafted each query from one randomly sampled seed document, without running any search. Check that each one
+reads like something a real citizen or official would ask, and that the corpus can answer it.
+
+**Do not run these queries in the app or look at search results before or while reviewing.** The test split must stay
+unseen by the system design, otherwise the final scores are not fair.
+
+For each row fill:
+
+- `decision`: `keep`, `edit` or `drop`.
+  - `edit` when the wording is unnatural, too close to the seed title (copied words make it too easy), wrong type, or
+    the Khmer/English is awkward. Put the new wording in `revised_query`.
+  - `drop` when the question makes no sense, nobody would ask it, or the seed is unreadable and the title alone is
+    too vague (`seed_garbled = yes` marks 25 of these; they can stay if the title is clear).
+- `reviewer`: your name. `notes`: anything else (a better query type, a duplicate of a dev query).
+
+Split the rows between members (for example T001-T020, T021-T040, T041-T060, T061-T078), then commit and push:
+
+```bash
+git add evaluation/review/test_queries.csv
+git commit -m "Review test queries T0xx-T0yy"
+git pull --rebase && git push
+```
+
+Keep at least 60 test queries in total, spread over the 9 types and both languages. After review, the Evaluation
+Engineer applies the decisions to `evaluation/queries.jsonl` and locks the test split.
