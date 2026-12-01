@@ -276,6 +276,9 @@ def metrics(snapshot: str = "working", split: str | None = "dev", runs: list[str
         b = Qrels({q: {s: 1 for s, v in graded[q].items() if v >= rel_level} or {"__none__": 1} for q in qids})
         res = {}
         for name in run_docs:
+            if not any(run_docs[name].get(q) for q in qids):  # run returned nothing for these queries
+                res[name] = {m: 0.0 for m in METRICS}
+                continue
             r = make_run(name, qids)
             nd = evaluate(g, r, "ndcg@10", make_comparable=True)
             rest = evaluate(b, r, METRICS[1:], make_comparable=True)
@@ -285,7 +288,7 @@ def metrics(snapshot: str = "working", split: str | None = "dev", runs: list[str
     lines = [f"# Evaluation results: snapshot `{snapshot}`, split `{split or 'all'}`", "",
              f"Qrels: `{qrels_p.relative_to(config.PROJECT)}`. Queries with at least one document graded >= {rel_level}: "
              f"{len(judged)} of {len(qs)} (others are excluded). nDCG@10 uses grades 0-3; the other metrics count grade "
-             f">= {rel_level} as relevant. Judgments are unchecked model pre-labels (assessor claude-opus-5-5, from title/metadata cards) until the team verifies them (task 4.7).", ""]
+             f">= {rel_level} as relevant. Judgments: model pre-labels (claude-opus-5-5, from title/metadata cards), replaced by the human grade wherever a team member labelled the pair (task 4.7; lowest human grade if two did).", ""]
 
     def md(res: dict, title: str, n: int):
         out = [f"## {title} (n = {n})", "", "| Run | " + " | ".join(METRICS) + " |", "|---" * (len(METRICS) + 1) + "|"]

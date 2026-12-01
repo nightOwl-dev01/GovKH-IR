@@ -4,7 +4,7 @@ Single source of truth for where the project stands. Read this first; do not re-
 (`Docs/GovKH Search Project Proposal.docx`) unless a section number below is not enough.
 Update the status boxes and the "Last updated" line whenever work is done.
 
-**Last updated:** 2026-11-30 (public demo link via `demo.sh` + Cloudflare quick tunnel; RAG citations open the cited passage, highlighted; retrieval tuned on dev; dashboard; 78 test queries drafted; dev error analysis; Gemini LLM; RAG with citations + answer view; RAG dev pilot 85% vs 40%; re-OCR of legacy-font PDFs + mojibake repair; time-aware ranking)
+**Last updated:** 2026-12-01 (human relevance review imported: 562 pairs, kappa 0.47 human-human / 0.51 model-human, dev scores refreshed on human-corrected qrels; public demo link via `demo.sh` + Cloudflare quick tunnel; RAG citations open the cited passage, highlighted; retrieval tuned on dev; dashboard; 78 test queries drafted; dev error analysis; Gemini LLM; RAG with citations + answer view; RAG dev pilot 85% vs 40%; re-OCR of legacy-font PDFs + mojibake repair; time-aware ranking)
 
 ## 1. Project in five lines
 
@@ -49,8 +49,13 @@ Stage B items are marked 🟡 in TEAM_TODO.md. (Since built: dense, hybrid, LADR
    separately without looking at system output (tasks 4.1-4.3).
 2. **E1 dev results** (`evaluation/results/working.dev.md`, on unchecked Claude pre-labels of the 1,818 pooled pairs):
    nDCG@10 bm25_trigram 0.560, bm25_word 0.551, tfidf 0.544 (structure; differences not significant), bm25_word.fixed 0.526,
-   nosplit 0.288. Khmer queries ~0.77-0.82, English ~0.27-0.31: dense/cross-lingual is the gap. Next: **team review is open** (`evaluation/REVIEW.md`):
-   the four reviewers fill `evaluation/review/reviewer_1..4.csv` and push to main (4.7, 31% of pairs, includes the 100-pair kappa overlap for 4.8).
+   nosplit 0.288. Khmer queries ~0.77-0.82, English ~0.27-0.31: dense/cross-lingual is the gap. **Team review done 2026-12-01**
+   (4.7): all four sheets imported (562 pairs, 31%; assessors = GitHub names). Agreement (`evaluation/results/agreement.json`,
+   100 overlap pairs): human-human kappa 0.472 (linear 0.629), model-human 0.514 (linear 0.646), exact model-human 66.7%.
+   Qrels rebuilt (2,982 pairs, 559 human). Dev on human-corrected qrels (38 of 40 queries; D007 and D039 now have no
+   document graded >= 2): ladr_adaptive+rerank 0.668, ladr_adaptive 0.663, hybrid 0.663, dense+rerank 0.661, dense 0.656,
+   bm25_word 0.508. Same ranking, but the reranker gain is no longer significant (p = 0.22-0.70 vs the dense family).
+   Next: discuss the 8 overlap pairs that differ by >= 2 (`evaluation/review/disagreements.csv`) and update `rubric.md`.
    OpenAI labelling (`govkh label`) stays available once the account has credits.
 3. Full `embed` **done 2026-11-29**: 294,606 structure chunks with EmbeddingGemma 2 in 9.3 h (8.8 chunks/s, batch 4 beside another GPU job; `GOVKH_EMBED_BATCH`), 768-dim, 453 MB float16. Pool extended with dense, hybrid and LADR runs (2,526 judged pairs, 712 new Claude pre-labels; no unjudged doc in any top 10). E1 dev nDCG@10: ladr_adaptive 0.678, dense 0.667, hybrid 0.596, bm25_word 0.501 (`evaluation/results/working.dev.md`, `ladr.md`). Hybrid RRF trailed dense (BM25 drags English queries down): fixed in 3.9.
    Stage C retrieval tuned on dev 2026-11-29 (pool re-extended to 2,895 judged pairs, 369 new pre-labels in `labels/working.claude.r3.jsonl`): hybrid 0.665 with language-weighted RRF (`fusion.md`); reranker top 10 / 256 tokens: dense+rerank 0.693 (p = 0.02 vs dense), MRR 0.821, ~1 s extra per query (`rerank.md`); boost neutral, off by default (`boost.md`).
@@ -134,8 +139,8 @@ Code: `backend/govkh/`. CLI: `python -m govkh <step>` from `backend/`.
 ### Phase 4: Evaluation (Evaluation Engineer, weeks 1-5) — `[~]`
 - [~] 100-150 queries: 118 in `evaluation/queries.jsonl` — 40 dev (D001-D040) and 78 test (T001-T078, drafted by Claude
       2026-11-29 from randomly sampled seed documents without running any search; 25 seeds have garbled text, noted per
-      query). Team review of the test queries still to do; no test runs until then. Rubric in `evaluation/rubric.md` — 12.1
-- [~] Pooling top 20 per method (done: 2,895 dev pairs incl. dense/hybrid/LADR/reranked runs), model pre-labels (done by Claude), qrels (done); human check + kappa to do, graded 0-3, LLM pre-label + 30% human check, Cohen's kappa, TREC qrels — 12.2
+      query). Team review of the test queries still to do; no test runs until then (the main blocker for 12.4-12.6). Rubric in `evaluation/rubric.md` — 12.1
+- [~] Pooling top 20 per method (done: 2,895 dev pairs incl. dense/hybrid/LADR/reranked runs), model pre-labels (done by Claude), qrels (done, 559 human grades); human check done on dev 2026-12-01 (562 pairs, 31%), kappa 0.472 human-human / 0.514 model-human; disagreement discussion to do, graded 0-3, LLM pre-label + 30% human check, Cohen's kappa, TREC qrels — 12.2
 - [x] Metrics script (`govkh metrics`; latency p50/p95 from search_runs; index cost still to tabulate) with ranx: nDCG@10 (main), Recall@50, MRR, P@5, MAP, latency p50/p95, index cost — 12.3
 - [~] Experiments E1-E8 and RAG vs no-retrieval on ~30 queries — 12.4, 12.5. RAG dev pilot done (`evaluation/results/rag.md`:
       30 dev + 5 unanswerable; RAG 85% vs model alone 40%, 5/5 vs 3/5 refusals; Claude pre-scores in

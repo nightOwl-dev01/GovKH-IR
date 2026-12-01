@@ -1,0 +1,9 @@
+{
+ "human_pairs": 562,
+ "double_labelled": 100,
+ "kappa_human_human": 0.472,
+ "kappa_human_human_linear": 0.629,
+ "kappa_model_human": 0.514,
+ "kappa_model_human_linear": 0.646,
+ "model_human_exact_agreement": 0.667
+}
