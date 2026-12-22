@@ -29,6 +29,16 @@ const STATUS_STYLE: Record<string, [string, string]> = {
   repealed: ['Repealed · ត្រូវបានលុបចោល', 'bg-red-100 text-red-800'],
 }
 
+// Example questions in both languages, taken from the dev queries (evaluation/queries.jsonl) so they find documents.
+const SUGGESTIONS = [
+  'នីតិវិធីស្នើសុំអត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ',
+  'What documents do I need for an ordinary passport?',
+  'ប្រាក់ឈ្នួលអប្បបរមាកម្មករវាយនភណ្ឌ កាត់ដេរ ឆ្នាំ២០២៦',
+  'How do I file tax returns online?',
+  'កាលបរិច្ឆេទកំណត់ដាក់លិខិតប្រកាសពន្ធ និងបង់ប្រាក់ពន្ធប្រចាំខែ',
+  'Which office issues construction permits?',
+]
+
 // Searches are reflected in the URL so they can be shared and survive a reload.
 function readUrl() {
   const p = new URLSearchParams(window.location.search)
@@ -193,6 +203,27 @@ export default function App() {
           </div>
         </form>
 
+        {!res && !ans && !loading && (
+          <div className="mt-4">
+            <p className="mb-2 text-sm text-slate-600">Try a question · សាកល្បងសំណួរ</p>
+            <div className="flex flex-wrap gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    setQ(s)
+                    run({ q: s, method, strategy, includePress, docType, rerank, boost })
+                  }}
+                  className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-800"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <p className="mt-4 rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
           This service gives information with its official sources. It is not legal advice. ·
           សេវានេះផ្ដល់ព័ត៌មានព្រមទាំងប្រភពផ្លូវការ មិនមែនជាការប្រឹក្សាផ្លូវច្បាប់ទេ។
@@ -241,8 +272,15 @@ type OpenDoc = { id: string; chunk?: number | null }
 
 function AnswerCard({ a, onOpen }: { a: Answer; onOpen: (id: string, chunk: number | null) => void }) {
   const byN = new Map(a.context.map((c) => [c.n, c]))
-  // turn "[2]" into a button that opens the cited document at the cited passage
-  const parts = a.answer.split(/(\[\d+\])/g)
+  const cite = (n: number, key: string) => {
+    const c = byN.get(n)
+    return c ? (
+      <button key={key} type="button" onClick={() => onOpen(c.source_id, c.chunk_id)} title={c.title}
+        className="mx-0.5 rounded bg-blue-100 px-1 text-xs font-semibold text-blue-800 hover:bg-blue-200">
+        {c.n}
+      </button>
+    ) : null
+  }
   return (
     <section className="mt-5 rounded-lg border border-blue-200 bg-white p-4" aria-label="Answer">
       <h2 className="mb-2 text-sm font-semibold text-blue-900">Answer from official sources · ចម្លើយពីប្រភពផ្លូវការ</h2>
@@ -251,20 +289,7 @@ function AnswerCard({ a, onOpen }: { a: Answer; onOpen: (id: string, chunk: numb
           {a.answer} The documents found do not answer this question; try the search results below or other words.
         </p>
       ) : (
-        <p className="whitespace-pre-line leading-relaxed">
-          {parts.map((p, i) => {
-            const m = p.match(/^\[(\d+)\]$/)
-            const c = m ? byN.get(Number(m[1])) : undefined
-            return c ? (
-              <button key={i} type="button" onClick={() => onOpen(c.source_id, c.chunk_id)} title={c.title}
-                className="mx-0.5 rounded bg-blue-100 px-1 text-xs font-semibold text-blue-800 hover:bg-blue-200">
-                {c.n}
-              </button>
-            ) : (
-              <span key={i}>{p}</span>
-            )
-          })}
-        </p>
+        <Markdown text={a.answer} cite={cite} />
       )}
       {a.warnings.map((w) => (
         <p key={w} className="mt-2 rounded bg-amber-50 px-3 py-1.5 text-sm text-amber-900">⚠ {w}</p>
@@ -290,6 +315,70 @@ function AnswerCard({ a, onOpen }: { a: Answer; onOpen: (id: string, chunk: numb
       </p>
     </section>
   )
+}
+
+// The model answers in light markdown: headings, "*"/"-"/"1." lists, **bold**, *italic*, `code`, and [n] or [1, 2]
+// citations. A small renderer is enough for that (no HTML is ever injected, so model output cannot add markup).
+type Cite = (n: number, key: string) => React.ReactNode
+
+function inline(text: string, cite: Cite, key: string): React.ReactNode[] {
+  const out: React.ReactNode[] = []
+  const re = /\*\*(.+?)\*\*|__(.+?)__|(?<![*\w])\*(?!\s)(.+?)\*(?!\*)|`([^`]+)`|\[(\d+(?:\s*,\s*\d+)*)\]/g
+  let last = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index))
+    const k = `${key}-${m.index}`
+    if (m[1] ?? m[2]) out.push(<strong key={k} className="font-semibold">{inline(m[1] ?? m[2], cite, k)}</strong>)
+    else if (m[3]) out.push(<em key={k}>{inline(m[3], cite, k)}</em>)
+    else if (m[4]) out.push(<code key={k} className="rounded bg-slate-100 px-1 text-[0.9em]">{m[4]}</code>)
+    else {
+      const ns = m[5].split(/\s*,\s*/).map(Number)
+      const btns = ns.map((n, i) => cite(n, `${k}-${i}`))
+      out.push(...(btns.every(Boolean) ? btns : [m[0]]))
+    }
+    last = re.lastIndex
+  }
+  if (last < text.length) out.push(text.slice(last))
+  return out
+}
+
+function Markdown({ text, cite }: { text: string; cite: Cite }) {
+  const blocks: React.ReactNode[] = []
+  let list: { ordered: boolean; items: string[] } | null = null
+  let para: string[] = []
+  const flushPara = () => {
+    if (para.length) blocks.push(<p key={blocks.length}>{inline(para.join(' '), cite, `p${blocks.length}`)}</p>)
+    para = []
+  }
+  const flushList = () => {
+    if (!list) return
+    const k = blocks.length
+    const items = list.items.map((t, i) => <li key={i}>{inline(t, cite, `l${k}-${i}`)}</li>)
+    blocks.push(list.ordered
+      ? <ol key={k} className="list-decimal space-y-1 pl-6">{items}</ol>
+      : <ul key={k} className="list-disc space-y-1 pl-6">{items}</ul>)
+    list = null
+  }
+  for (const raw of text.split('\n')) {
+    const line = raw.trim()
+    const h = line.match(/^#{1,6}\s+(.*)$/)
+    const li = line.match(/^(?:[*\-•]|(\d+)[.)])\s+(.*)$/)
+    if (!line) { flushPara(); flushList() }
+    else if (h) {
+      flushPara(); flushList()
+      blocks.push(<h3 key={blocks.length} className="mt-1 font-semibold text-slate-900">{inline(h[1], cite, `h${blocks.length}`)}</h3>)
+    } else if (li) {
+      flushPara()
+      const ordered = li[1] !== undefined
+      if (list && list.ordered !== ordered) flushList()
+      list ??= { ordered, items: [] }
+      list.items.push(li[2])
+    } else if (list && /^\s{2,}/.test(raw)) list.items[list.items.length - 1] += ' ' + line  // wrapped list item
+    else { flushList(); para.push(line) }
+  }
+  flushPara(); flushList()
+  return <div className="space-y-3 leading-relaxed">{blocks}</div>
 }
 
 function StatusBadge({ status }: { status: string }) {

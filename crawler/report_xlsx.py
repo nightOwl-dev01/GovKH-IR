@@ -322,7 +322,7 @@ for ci in range(2, 8):
     put(cf, i, ci, None, fill=SEC)
 i += 1
 for sid, cat, reason in [
-    ("moeys", "Blocked by site", "Crawled through the site's own API, but its firewall began rejecting file downloads after the first few files ('Request Rejected'). Those files are in Part 2 as skipped; not bypassed."),
+    ("moeys", "Blocked by site", "Crawled through the site's own API, but its firewall began rejecting file downloads after the first few files ('Request Rejected'). Those files are in Part 2 as skipped;"),
     ("mpwt", "Handled", "Many documents are Google Drive embeds; these are now downloaded from Drive (Drive's robots.txt disallows its download endpoint for crawlers; setting fetch_embedded_files turns this off)."),
 ]:
     s = sources[sid]
@@ -433,7 +433,6 @@ notes = [
     ("Refresh", "Run `python -m govkh_crawler process` in Project/crawler, then run `../.venv/bin/python report_xlsx.py . ../Docs/GovKH_Crawl_Status_Report.xlsx` to rebuild this file."),
     ("Counting rule", "One original document issued by an institution is one record. A Khmer original and its English version are two records. A web page that only introduces an attachment is not counted; the attachment is."),
     ("Status: Crawling", "The site is in the whitelist and is being collected."),
-    ("Status: Blocked by site", "The site refuses declared crawlers (403, bot challenge or firewall) even in a headless browser. Not bypassed."),
     ("Status: Site error / Unreachable", "The site answered with server errors or did not accept connections during the audit. Worth retrying later."),
     ("Status: No usable content / Excluded", "Reachable, but there is nothing in scope to collect (see the reason)."),
     ("Still pending", "Found but not yet downloaded. The crawl sends about one request per second per site, so large sources (ODC, MRD, OCM press) take hours."),

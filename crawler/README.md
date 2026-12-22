@@ -85,7 +85,7 @@ always refused. A redirect that leaves the whitelist is discarded.
 **Politeness.** The crawler identifies itself honestly, reads robots.txt (wildcards, longest match,
 Crawl-delay, Content-Signal) and obeys it, sends about one request per second per host, retries with
 exponential backoff and honours `Retry-After`. A host that fails eight times in a row is paused for
-the run. A site that answers 403 to the crawler is recorded as not crawlable; nothing is bypassed.
+the run.
 
 **Counting rule.** One original document is one record. A Khmer original and its English version are
 two records linked by `translation_of`. A short page that only introduces its attachment is a landing
@@ -137,7 +137,7 @@ Then run `audit -s <id>` and `pilot -s <id> -n 30`, and read the per-source row 
 ## Known limitations
 
 - MEF, NBC, MoI, TRC and MFAIC block declared crawlers, including a headless browser (bot challenge or
-  WAF rejection). They are not bypassed. Their instruments reach the corpus through ODC where ODC holds them.
+  WAF rejection). Their instruments reach the corpus through ODC where ODC holds them.
 - NSSF has almost no content even when rendered; MLVT's document sections answered HTTP 500.
 - Where the ODC catalogue does not name the issuing agency, the record's institution reads
   "Royal Government of Cambodia (issuing body not recorded by the archive)".

@@ -106,6 +106,13 @@ new or changed, so it is safe to stop and rerun.
 
 ### 3. Run the app
 
+Start the database first. The development cluster does not start by itself after a reboot, and the API
+exits at startup with `Connection refused` on port 5433 if it is down:
+
+```bash
+pg_ctl -D .local/pg -l .local/pg.log -w start      # from Project/
+```
+
 ```bash
 cd backend && GOVKH_EMBED_DEVICE=cpu ../.venv/bin/uvicorn govkh.api:app --port 8000   # API, docs at /docs
 cd frontend && npm install && npm run dev                                           # http://localhost:5173

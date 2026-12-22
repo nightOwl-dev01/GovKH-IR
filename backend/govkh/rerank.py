@@ -5,6 +5,7 @@ for the top RERANK_TOP documents and reorders them. Exact reference matches stay
 """
 from __future__ import annotations
 
+import threading
 from functools import lru_cache
 
 import numpy as np
@@ -14,8 +15,11 @@ from . import config, db
 MAX_LENGTH = 256  # query + passage tokens; 512 was slower and no better on dev
 
 
+_lock = threading.Lock()  # FastAPI runs requests in threads: without it, concurrent first searches each load a copy
+
+
 @lru_cache(maxsize=1)
-def model(name: str = config.RERANK_MODEL):
+def _load(name: str):
     import torch
     from sentence_transformers import CrossEncoder
     dev = config.RERANK_DEVICE or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -23,9 +27,19 @@ def model(name: str = config.RERANK_MODEL):
     if dev == "cuda":
         # The 250k-word embedding table is ~1 GB of the 568M parameters but is only looked up, so it goes to float16;
         # the transformer layers stay float32 (on the GTX 1650 float16 matmul is 5x slower than float32). ~1.4 GB total.
-        m.model.get_input_embeddings().half()
-        m = m.to("cuda")
+        try:
+            m.model.get_input_embeddings().half()
+            m = m.to("cuda")
+        except RuntimeError:  # out of GPU memory (OutOfMemoryError, AcceleratorError): rerank on the CPU instead
+            m = CrossEncoder(name, max_length=MAX_LENGTH, device="cpu")
+            torch.cuda.empty_cache()
+            print("rerank: not enough GPU memory, using the CPU", flush=True)
     return m
+
+
+def model(name: str = config.RERANK_MODEL):
+    with _lock:
+        return _load(name)
 
 
 def passages(chunk_ids: list[int]) -> dict[int, str]:
